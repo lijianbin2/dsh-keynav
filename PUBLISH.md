@@ -19,8 +19,9 @@ market/awesome-entry.md  可直接提交的 awesome-dsh-plugin 条目 + 分类 +
 .git/                    已 git init，main 分支，remote=origin，工作区干净
 ```
 
-`npm pack --dry-run` 结果：18 个文件、16.2 kB，包含 `client.js`、`cordis.patch.yml`、8 个 locale、
-`docs/`、`icon.svg`、LICENSE、README、CHANGELOG；`market/` 与 `PUBLISH.md` 不进包。
+`npm pack --dry-run` 应包含 `client.js`、`cordis.patch.yml`、8 个 locale、`docs/`、
+`icon.svg`、LICENSE、README、CHANGELOG；`market/` 与 `PUBLISH.md` 不进包。
+具体文件数以每次 dry-run 输出为准。
 
 ## ① 建远端仓库并推送（需要你的 GitHub 账号）
 
@@ -68,12 +69,23 @@ https://cdn.jsdelivr.net/gh/lijianbin2/dsh-keynav@main/market/dsh-index.json
 
 1. DSH → **插件** → **发现** → 搜 `keynav`；
 2. 卡片显示「键盘导航 / Keyboard navigation」、图标、描述，来源 `dsh-keynav@1.1.0`（npm）；
-3. 点安装 → 确认框显示来源 → 装好刷新页面，出现侧栏「键盘导航」行与五条快捷键。
+3. 点安装 → 确认框显示来源 → 装好刷新页面，出现侧栏「键盘导航」行与对应快捷键。
+
+## 每次任务完成后的工作流
+
+1. 完成功能或修复后，做一次相关优化与代码审查；
+2. 跑对应检查（语法、功能用例、键位校验、locale/manifest 校验等）；
+3. 更新 README / CHANGELOG / 市场描述等受影响的文档；
+4. 提交并推送 `main`，无需再次询问是否推送；
+5. 最后汇报提交号、验证结果和仍需人工确认的部分。
 
 ## 版本约定
 
-- **只有用户明确要求「优化」时才升版本号。** 修 bug、改文案、补文档一律不动 `version`，
-  照常提交、照常推送。
-- 需要升版本时按语义化：行为变化 → minor，纯修复 → patch，并同时更新 CHANGELOG。
-- 升版本后同步更新 `market/dsh-index.json` 的 `versions[0]`（`version` 与 `publishTimestamp`），
-  索引条目的版本必须与 npm 上实际存在的版本一致，否则市场无法安装。
+- **每次任务结束都优化并推送，但不等于每次都要升版本。**
+- 当前 `1.1.0` 尚未发布 npm，第一次 `npm publish` 继续使用 `1.1.0`。
+- npm 发布后，只有准备发布新 npm 版本时才升版本：
+  - 纯修复 → patch（如 `1.1.1`）；
+  - 向后兼容的新功能 → minor（如 `1.2.0`）；
+  - 不兼容改动 → major（如 `2.0.0`）。
+- 升版本时同步更新 `package.json`、`CHANGELOG.md` 和 `market/dsh-index.json`
+  的 `versions[0]`（`version` 与 `publishTimestamp`）。
