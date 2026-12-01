@@ -1,12 +1,15 @@
 # Changelog
 
-## 1.2.1
+## 1.2.2
 
 - **Fix: one press focuses a visible but background window instead of hiding it.**
-  The hotkey used to hide any visible window, so after switching to another app one
-  press made DSH disappear and a second press was needed. It now hides only when DSH
-  already owns the foreground; a visible-but-unfocused window is brought forward, and
-  a hidden or minimized one is restored as before.
+  The hotkey used to hide any visible window, so after switching to another
+  application one press made DSH disappear and a second press was needed. It now
+  hides only when DSH already owns the foreground; a visible-but-unfocused window
+  is brought forward, and a hidden or minimized one is restored as before.
+
+## 1.2.1
+
 - **Fix: restoring a close-to-tray window no longer freezes the UI.** The close
   button hides the window through Electron, which keeps the page hidden, so a bare
   `ShowWindow` produced a visible but frozen frame. The helper now shows that state
