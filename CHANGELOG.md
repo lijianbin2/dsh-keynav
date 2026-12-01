@@ -15,12 +15,14 @@
   draft. Uses `Ctrl+Alt+M` on Web, where bare `Ctrl+M` is not an admitted binding.
 - The sidebar reference page lists all five behaviours with live editable
   keycaps, read-only fixed-arrow rows, and a note for the Host hotkey.
-- **Fix: restoring a minimized or tray-hidden window no longer freezes the UI.**
-  A bare `ShowWindow` made the HWND visible without activating it or telling
-  Chromium, so the renderer stayed paused. The helper now restores, takes the
-  foreground through thread attachment, resets the topmost flag so the occlusion
-  tracker re-evaluates, and forces an immediate redraw; minimized windows keep a
-  direct fast restore.
+- **Fix: restoring a close-to-tray window no longer freezes the UI.** Hiding with
+  the close button keeps the page hidden inside Electron, so a bare `ShowWindow`
+  produced a visible but frozen frame. The helper now shows that state the same
+  way the desktop shortcut does: it relaunches the app through the shell with the
+  install directory, which reaches the single-instance handler and runs Electron's
+  own `show()`/`focus()`. Launching this way needs a clean environment, so the
+  helper drops the inherited `ELECTRON_RUN_AS_NODE` first. Windows the helper hid
+  itself keep an instant symmetric show, and minimizing keeps a direct restore.
 
 ## 1.1.0
 

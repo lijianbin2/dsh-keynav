@@ -27,6 +27,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $logPath = Join-Path $env:TEMP 'dsh-keynav-hotkey.log'
 
+# The Host runs inside Electron with ELECTRON_RUN_AS_NODE=1 and this helper inherits
+# it. Children inherit it too, which would make a relaunched desktop app start as
+# plain Node instead of reaching its single-instance handler, so drop it here.
+foreach ($name in @('ELECTRON_RUN_AS_NODE', 'ELECTRON_NO_ATTACH_CONSOLE')) {
+  try { Remove-Item -LiteralPath ("Env:" + $name) -ErrorAction SilentlyContinue } catch { }
+}
+
 function Write-Log([string]$message) {
   $line = '{0} {1}' -f (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'), $message
   try { Add-Content -LiteralPath $logPath -Value $line -Encoding UTF8 } catch { }
@@ -270,6 +277,64 @@ namespace DshKeyNav
         }
 
         /// <summary>
+        /// Show the window the way the desktop shortcut does.
+        ///
+        /// A window the app hid for close-to-tray keeps its WebContents hidden, so a
+        /// bare ShowWindow produces a visible but frozen frame. Launching the app again
+        /// reaches its single-instance handler, which calls show()/focus() through
+        /// Electron and resumes the renderer. The launch must go through the shell and
+        /// use the install directory: with CreateProcess, and without that working
+        /// directory, the relaunch does not reach the handler.
+        /// </summary>
+        public static string RelaunchToShow(IntPtr target)
+        {
+            string executable = ProcessPathOfWindow(target);
+            if (executable == null)
+            {
+                ShowNow(target, IsIconic(target));
+                return "shown via win32";
+            }
+
+            try
+            {
+                var start = new ProcessStartInfo(executable);
+                start.UseShellExecute = true;
+                start.WorkingDirectory = System.IO.Path.GetDirectoryName(executable);
+                Process.Start(start);
+                Trace("relaunched " + executable);
+            }
+            catch (Exception error)
+            {
+                Trace("relaunch failed: " + error.Message);
+                ShowNow(target, IsIconic(target));
+                return "shown via win32";
+            }
+
+            var worker = new System.Threading.Thread(() =>
+            {
+                for (int attempt = 0; attempt < 120; attempt++)
+                {
+                    System.Threading.Thread.Sleep(100);
+                    if (!IsWindow(target)) return;
+                    if (IsWindowVisible(target) && !IsIconic(target))
+                    {
+                        ForceForeground(target);
+                        Trace("shown via relaunch");
+                        return;
+                    }
+                }
+                if (IsWindow(target) && !IsWindowVisible(target))
+                {
+                    ShowNow(target, IsIconic(target));
+                    Trace("shown via win32 fallback");
+                }
+            });
+            worker.IsBackground = true;
+            worker.Start();
+            return "relaunching";
+        }
+
+        /// <summary>
         /// Make the window visible and force Chromium to repaint it.
         ///
         /// A window the app hid itself (close-to-tray) or one the user minimized keeps
@@ -315,6 +380,9 @@ namespace DshKeyNav
             }
 
             hiddenByUs = false;
+            // Hidden by the app (close-to-tray): only Electron's own show resumes the
+            // renderer, and only the shell relaunch reaches that handler.
+            if (!iconic) return RelaunchToShow(target);
             return ShowNow(target, iconic);
         }
 
@@ -450,7 +518,7 @@ try {
   }
 
   [DshKeyNav.WindowToggle]::LogPath = $logPath
-  Write-Log ("serving " + $Hotkey + " (parent " + $ParentPid + ")")
+  Write-Log ("serving " + $Hotkey + " (parent " + $ParentPid + ", electron-as-node=" + [bool](Get-Item env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue) + ")")
   $watchdog = $null
   if ($ParentPid -gt 0) {
     $watchdog = New-Object System.Timers.Timer
