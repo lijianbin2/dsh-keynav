@@ -15,11 +15,11 @@
 
 | 项 | 状态 |
 | --- | --- |
-| GitHub Release | **v1.1.0**，附 `dsh-keynav-1.1.0.tgz`（31.6 KB），地址 `https://github.com/lijianbin2/dsh-keynav/releases/download/v1.1.0/dsh-keynav-1.1.0.tgz` |
-| awesome-dsh-plugin 条目 | 旧条目描述过时；**更新 PR #20316 已通过全部 CI（check / success），待维护者合并**（单文件，新增 `tarball:`，改正「不占 Host 服务」的说明） |
-| DSH Plugin Market（realguan） | 已收录，当前钉在 `f36e0c2`（旧代码）。PR 合并后，下一次每日重建会重钉到最新提交并更新描述 |
-| dsh-plugin-catalog / dshfind | 0 命中；两者只收 npm 包，见下方 ② |
-| npm | **未发布**，本机未登录 |
+| npm | **待发布**。包名 `dsh-keynav` 仍未被占用；`npm publish --dry-run` 通过（19 个文件、31.6 kB）。本机未登录，等你注册好账号后执行 ② |
+| GitHub Release | **已删除**（原 v1.1.0 与 tag 均已移除），改走 npm，不再维护 tarball |
+| awesome-dsh-plugin 条目 | **更新 PR #20316 已通过全部 CI**（check / success），待维护者合并；已去掉 `tarball:`，改为 npm 渠道，并修正「不占 Host 服务」的旧说明 |
+| DSH Plugin Market（realguan） | 已收录，当前钉在 `f36e0c2`（旧代码）。PR 合并 + npm 发布后，下一次每日重建会更新版本与描述 |
+| dsh-plugin-catalog / dshfind | 0 命中；两者只收 npm 包，发布 npm 后自动出现 |
 
 ## 已经就绪的东西
 
@@ -45,15 +45,30 @@ git push -u origin main
 推完在仓库 About 里加 topic：`dsh`、`dsh-plugin`、`deepseek-harness`（dshfind 与
 awesome-deepseek-harness 按 topic 同步）。
 
-## ② 发布 npm（需要你的 npm 账号）
+## ② 发布 npm（当前唯一发布渠道）
+
+发布前自检（不需要登录，只打印将要上传的内容）：
 
 ```powershell
 cd H:\DSH\dsh-keynav
+npm pack --dry-run
+npm publish --dry-run --access public
+```
+
+应看到 19 个文件、约 31.6 kB，包含 `client.js`、`index.js`、`host/toggle-window.ps1`、
+`cordis.patch.yml`、8 个 locale、`docs/`、`icon.svg`、LICENSE、README、CHANGELOG。
+
+正式发布：
+
+```powershell
 npm login                    # 交互式
 npm whoami                   # 确认身份
 npm publish --access public
 npm view dsh-keynav version  # 应输出 1.1.0
 ```
+
+发布后会自动进入 dsh-plugin-catalog 与 dshfind 的采集范围（它们按 npm 包名 +
+`repository` 字段与仓库关联），README 里说明的列表条目也会显示下载量。
 
 ## ③ 立刻能在自己的 Discover 里看到（不必等市场收录）
 
