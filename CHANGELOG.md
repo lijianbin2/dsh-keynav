@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1
+
+- **Fix: restoring a close-to-tray window no longer freezes the UI.** The close
+  button hides the window through Electron, which keeps the page hidden, so a bare
+  `ShowWindow` produced a visible but frozen frame. The helper now shows that state
+  the same way the desktop shortcut does: it relaunches the app through the shell
+  with the install directory as its working directory, which reaches the
+  single-instance handler and runs Electron's own `show()`/`focus()`. That launch
+  needs a clean environment, so the helper drops the inherited
+  `ELECTRON_RUN_AS_NODE` first. Windows the helper hid itself keep an instant
+  symmetric show, and minimizing keeps a direct restore.
+
 ## 1.2.0
 
 - **Windows-wide show/hide hotkey (`Ctrl+Alt+D`).** The Host half starts a small
@@ -15,14 +27,6 @@
   draft. Uses `Ctrl+Alt+M` on Web, where bare `Ctrl+M` is not an admitted binding.
 - The sidebar reference page lists all five behaviours with live editable
   keycaps, read-only fixed-arrow rows, and a note for the Host hotkey.
-- **Fix: restoring a close-to-tray window no longer freezes the UI.** Hiding with
-  the close button keeps the page hidden inside Electron, so a bare `ShowWindow`
-  produced a visible but frozen frame. The helper now shows that state the same
-  way the desktop shortcut does: it relaunches the app through the shell with the
-  install directory, which reaches the single-instance handler and runs Electron's
-  own `show()`/`focus()`. Launching this way needs a clean environment, so the
-  helper drops the inherited `ELECTRON_RUN_AS_NODE` first. Windows the helper hid
-  itself keep an instant symmetric show, and minimizing keeps a direct restore.
 
 ## 1.1.0
 
