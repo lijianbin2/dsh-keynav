@@ -4,6 +4,7 @@
   "description": "Keyboard navigation for DeepSeek Harness: plugin/session arrow navigation, Ctrl+J input focus, empty-composer sent-message history, and Ctrl+M model selection.",
   "type": "module",
   "license": "MIT",
+  "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lijianbin2/dsh-keynav.git"
