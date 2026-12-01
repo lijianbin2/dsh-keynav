@@ -1,12 +1,23 @@
 # Changelog
 
-## 1.1.0
+## 1.2.0
 
 - **Windows-wide show/hide hotkey (`Ctrl+Alt+D`).** The Host half starts a small
   PowerShell helper that registers an OS-level hotkey and toggles the DSH window,
   so it works while DSH is unfocused or minimized. Configurable through the row's
   `config.hotkey`; the helper exits with the Host and never runs twice for the
   same key.
+- **`↑` / `↓` recall sent messages from an empty composer.** Repeated `↑` goes
+  older, `↓` goes newer and clears the draft after the newest item; editing a
+  recalled message hands the arrows back to the editor. Reads the official Chat
+  projection and restores text only from currently loaded history.
+- **`Ctrl+M` opens DSH's official model selector** without changing an existing
+  draft. Uses `Ctrl+Alt+M` on Web, where bare `Ctrl+M` is not an admitted binding.
+- The sidebar reference page lists all five behaviours with live editable
+  keycaps, read-only fixed-arrow rows, and a note for the Host hotkey.
+
+## 1.1.0
+
 - **Session stepping stays inside the current workspace.** `Alt+↑ / Alt+↓` walks
   the rows of the workspace that owns the visible Session, in the sidebar's
   default last-update order (selected blank first, then pinned, then newest
@@ -21,14 +32,6 @@
   sidebar's default archived filter.
 - The workspace lookup builds one Session→Workspace index per press instead of
   searching every workspace per Session.
-- **`↑` / `↓` recall sent messages from an empty composer.** Repeated `↑` goes
-  older, `↓` goes newer and clears the draft after the newest item; editing a
-  recalled message hands the arrows back to the editor. Reads the official Chat
-  projection and restores text only from currently loaded history.
-- **`Ctrl+M` opens DSH's official model selector** without changing an existing
-  draft. Uses `Ctrl+Alt+M` on Web, where bare `Ctrl+M` is not an admitted binding.
-- The sidebar reference page now lists message history and model selection, with
-  live editable keycaps and read-only fixed-arrow rows.
 - Dictionaries for Spanish, French, German, Russian, and Portuguese.
 - `meta.detail` document with a feature image for the bundle detail page, and a
   raster `assets/icon-180.png` storefront tile for the plugin markets.
