@@ -2,6 +2,11 @@
 
 ## 1.1.0
 
+- **Windows-wide show/hide hotkey (`Ctrl+Alt+D`).** The Host half starts a small
+  PowerShell helper that registers an OS-level hotkey and toggles the DSH window,
+  so it works while DSH is unfocused or minimized. Configurable through the row's
+  `config.hotkey`; the helper exits with the Host and never runs twice for the
+  same key.
 - **Session stepping stays inside the current workspace.** `Alt+↑ / Alt+↓` walks
   the rows of the workspace that owns the visible Session, in the sidebar's
   default last-update order (selected blank first, then pinned, then newest

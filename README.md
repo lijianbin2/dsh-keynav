@@ -22,12 +22,39 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
 | `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft. |
+| `Ctrl + Alt + D` (Windows, system-wide) | same | Shows or hides the DSH desktop window, even while another application has focus. Registered by the Host half, not by the shortcut catalog. |
 
 On macOS `Ctrl` is `Cmd` (`primary`). The six editable commands appear in
 **Settings → General → Keyboard shortcuts**, where they can be rebound, cleared,
 or restored; the plugin's panel shows their effective keycaps. Message-history
 `↑`/`↓` are fixed local input and appear as read-only rows, because the shortcut
 service reserves bare arrow keys for text editing.
+
+## Global show/hide hotkey (Windows)
+
+The Host half starts a small PowerShell helper (`host/toggle-window.ps1`) that
+calls the Win32 `RegisterHotKey`/`ShowWindow` API. It is a real OS-wide hotkey:
+it fires while DSH is in the background or minimized, and it hides the window
+without closing the session, so showing it again resumes exactly where you left
+off.
+
+Change it in the plugin row's config:
+
+```yaml
+- id: keynav
+  name: dsh-keynav
+  config:
+    hotkey: Ctrl+Alt+D   # Ctrl/Alt/Shift/Win plus one key: A-Z, 0-9, F1-F24, Space
+```
+
+Behaviour:
+
+- the helper exits with the Host process, and a second instance for the same
+  hotkey refuses to start;
+- if another program already owns the hotkey, the Host logs a warning instead of
+  failing the plugin;
+- if the hotkey ever stops working, the tray icon still shows the window, and a
+  normal taskbar restart brings it back.
 
 ## Message history and model selection
 

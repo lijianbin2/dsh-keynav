@@ -1,0 +1,337 @@
+#requires -Version 5.1
+<#
+  Global show/hide hotkey for the DSH NEXT desktop window.
+
+  Runs as a hidden helper process owned by the dsh-keynav Host half. It registers
+  one system-wide hotkey (RegisterHotKey) and toggles the DSH NEXT top-level
+  window with ShowWindow/SetForegroundWindow. The helper exits on its own when
+  its parent (the DSH Host process) disappears, and refuses to run twice for the
+  same hotkey.
+
+  Modes:
+    -Hotkey 'Ctrl+Alt+D'          register and serve until the parent exits
+    -Hotkey ... -ParentPid 1234   same, plus the parent watchdog
+    -Hotkey ... -TestHotkey       register, report, unregister, exit
+    -Hotkey ... -ToggleOnce       hide the window, show it again, report, exit
+    -SelfTest                     list candidate DSH windows and exit
+#>
+param(
+  [string]$Hotkey = 'Ctrl+Alt+D',
+  [int]$ParentPid = 0,
+  [switch]$SelfTest,
+  [switch]$TestHotkey,
+  [switch]$ToggleOnce
+)
+
+$ErrorActionPreference = 'Stop'
+$logPath = Join-Path $env:TEMP 'dsh-keynav-hotkey.log'
+
+function Write-Log([string]$message) {
+  $line = '{0} {1}' -f (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'), $message
+  try { Add-Content -LiteralPath $logPath -Value $line -Encoding UTF8 } catch { }
+}
+
+$source = @'
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace DshKeyNav
+{
+    public static class WindowToggle
+    {
+        private const int SW_HIDE = 0;
+        private const int SW_SHOW = 5;
+        private const int SW_RESTORE = 9;
+        private const int WM_HOTKEY = 0x0312;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RECT { public int Left, Top, Right, Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MSG
+        {
+            public IntPtr hwnd;
+            public uint message;
+            public IntPtr wParam;
+            public IntPtr lParam;
+            public uint time;
+            public int ptX;
+            public int ptY;
+        }
+
+        private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
+
+        [DllImport("user32.dll")]
+        private static extern int GetWindowTextLength(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int command);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint virtualKey);
+
+        [DllImport("user32.dll")]
+        private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+        [DllImport("user32.dll")]
+        private static extern sbyte GetMessage(out MSG message, IntPtr hWnd, uint filterMin, uint filterMax);
+
+        [DllImport("user32.dll")]
+        private static extern bool TranslateMessage(ref MSG message);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr DispatchMessage(ref MSG message);
+
+        private static IntPtr lastTarget = IntPtr.Zero;
+
+        /// <summary>One candidate window of the DSH NEXT process.</summary>
+        public sealed class Candidate
+        {
+            public IntPtr Handle;
+            public long Area;
+            public bool Visible;
+            public string Title;
+
+            public override string ToString()
+            {
+                return Handle.ToInt64() + " visible=" + Visible + " area=" + Area + " title=" + Title;
+            }
+        }
+
+        /// <summary>Every top-level window that belongs to the DSH NEXT desktop process.</summary>
+        public static List<Candidate> FindWindows()
+        {
+            var list = new List<Candidate>();
+            EnumWindows((handle, ignored) =>
+            {
+                uint pid;
+                GetWindowThreadProcessId(handle, out pid);
+                if (pid == 0) return true;
+
+                string processName;
+                try { processName = Process.GetProcessById((int)pid).ProcessName; }
+                catch { return true; }
+                if (processName.IndexOf("DSH", StringComparison.OrdinalIgnoreCase) < 0) return true;
+
+                int length = GetWindowTextLength(handle);
+                var title = new StringBuilder(length + 2);
+                GetWindowText(handle, title, title.Capacity);
+
+                RECT rect;
+                GetWindowRect(handle, out rect);
+                long area = Math.Max(0, rect.Right - rect.Left) * (long)Math.Max(0, rect.Bottom - rect.Top);
+
+                list.Add(new Candidate
+                {
+                    Handle = handle,
+                    Area = area,
+                    Visible = IsWindowVisible(handle),
+                    Title = title.ToString()
+                });
+                return true;
+            }, IntPtr.Zero);
+            return list;
+        }
+
+        /// <summary>Pick the main conversation window: titled, largest, visible first.</summary>
+        public static IntPtr FindTarget()
+        {
+            var windows = FindWindows();
+            Candidate best = null;
+            foreach (var candidate in windows)
+            {
+                if (candidate.Area <= 0) continue;
+                bool titled = candidate.Title.IndexOf("DeepSeek Harness", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!titled) continue;
+                if (best == null) { best = candidate; continue; }
+                if (candidate.Visible && !best.Visible) { best = candidate; continue; }
+                if (candidate.Visible == best.Visible && candidate.Area > best.Area) best = candidate;
+            }
+            if (best != null) return best.Handle;
+
+            // Fallback: the largest window with a non-zero area, visible first.
+            foreach (var candidate in windows)
+            {
+                if (candidate.Area <= 0) continue;
+                if (best == null) { best = candidate; continue; }
+                if (candidate.Visible && !best.Visible) { best = candidate; continue; }
+                if (candidate.Visible == best.Visible && candidate.Area > best.Area) best = candidate;
+            }
+            return best == null ? IntPtr.Zero : best.Handle;
+        }
+
+        /// <summary>Hide the window when it is showing, otherwise restore and focus it.</summary>
+        public static string Toggle()
+        {
+            IntPtr target = lastTarget;
+            if (target == IntPtr.Zero || !IsWindow(target)) target = FindTarget();
+            if (target == IntPtr.Zero) return "no DSH NEXT window found";
+
+            bool visible = IsWindowVisible(target);
+            bool iconic = IsIconic(target);
+            if (visible && !iconic)
+            {
+                ShowWindow(target, SW_HIDE);
+                lastTarget = target;
+                return "hidden";
+            }
+
+            ShowWindow(target, iconic ? SW_RESTORE : SW_SHOW);
+            SetForegroundWindow(target);
+            lastTarget = target;
+            return "shown";
+        }
+
+        /// <summary>Register the hotkey, then unregister immediately.</summary>
+        public static bool TestRegister(int modifiers, int virtualKey)
+        {
+            if (!RegisterHotKey(IntPtr.Zero, 1, (uint)modifiers, (uint)virtualKey)) return false;
+            UnregisterHotKey(IntPtr.Zero, 1);
+            return true;
+        }
+
+        /// <summary>Serve the hotkey until the parent process disappears.</summary>
+        public static int Run(int modifiers, int virtualKey, int parentPid)
+        {
+            if (!RegisterHotKey(IntPtr.Zero, 1, (uint)modifiers, (uint)virtualKey)) return 2;
+
+            MSG message;
+            while (true)
+            {
+                sbyte result = GetMessage(out message, IntPtr.Zero, 0, 0);
+                if (result <= 0) break;
+                if (message.message == WM_HOTKEY)
+                {
+                    try { Toggle(); } catch { }
+                    continue;
+                }
+                TranslateMessage(ref message);
+                DispatchMessage(ref message);
+            }
+
+            UnregisterHotKey(IntPtr.Zero, 1);
+            return 0;
+        }
+
+        /// <summary>True while the owning Host process is still running.</summary>
+        public static bool ParentAlive(int pid)
+        {
+            if (pid <= 0) return true;
+            try
+            {
+                var process = Process.GetProcessById(pid);
+                return !process.HasExited;
+            }
+            catch { return false; }
+        }
+    }
+}
+'@
+
+Add-Type -TypeDefinition $source -Language CSharp | Out-Null
+
+function ConvertTo-Hotkey([string]$text) {
+  $modifiers = 0
+  $key = $null
+  foreach ($part in ($text -split '\+')) {
+    $token = $part.Trim()
+    if ($token -eq '') { continue }
+    $lower = $token.ToLowerInvariant()
+    if ($lower -eq 'ctrl' -or $lower -eq 'control') { $modifiers = $modifiers -bor 0x0002; continue }
+    if ($lower -eq 'alt') { $modifiers = $modifiers -bor 0x0001; continue }
+    if ($lower -eq 'shift') { $modifiers = $modifiers -bor 0x0004; continue }
+    if ($lower -eq 'win' -or $lower -eq 'meta') { $modifiers = $modifiers -bor 0x0008; continue }
+    if ($key -ne $null) { throw "hotkey has more than one main key: $text" }
+    if ($token -match '^[A-Za-z]$') { $key = [int][char]$token.ToUpperInvariant(); continue }
+    if ($token -match '^[0-9]$') { $key = [int][char]$token; continue }
+    if ($token -match '^F([1-9]|1[0-9]|2[0-4])$') { $key = 0x70 + ([int]$token.Substring(1) - 1); continue }
+    if ($token -match '^Space$') { $key = 0x20; continue }
+    throw "unsupported hotkey key: $token"
+  }
+  if ($key -eq $null) { throw "hotkey has no main key: $text" }
+  if ($modifiers -eq 0) { throw "hotkey needs at least one modifier: $text" }
+  return @{ Modifiers = $modifiers; VirtualKey = $key }
+}
+
+try {
+  if ($SelfTest) {
+    $windows = [DshKeyNav.WindowToggle]::FindWindows()
+    Write-Host ("candidates: " + $windows.Count)
+    foreach ($window in $windows) { Write-Host ("  " + $window.ToString()) }
+    $target = [DshKeyNav.WindowToggle]::FindTarget()
+    Write-Host ("target: " + $target.ToInt64())
+    exit 0
+  }
+
+  $parsed = ConvertTo-Hotkey $Hotkey
+
+  if ($TestHotkey) {
+    $ok = [DshKeyNav.WindowToggle]::TestRegister($parsed.Modifiers, $parsed.VirtualKey)
+    Write-Host ("register " + $Hotkey + ": " + $ok)
+    exit ($(if ($ok) { 0 } else { 2 }))
+  }
+
+  if ($ToggleOnce) {
+    $first = [DshKeyNav.WindowToggle]::Toggle()
+    Start-Sleep -Milliseconds 900
+    $second = [DshKeyNav.WindowToggle]::Toggle()
+    Write-Host ("toggle: " + $first + " -> " + $second)
+    exit 0
+  }
+
+  $mutexName = 'Local\dsh-keynav-hotkey-' + $parsed.Modifiers + '-' + $parsed.VirtualKey
+  $mutex = New-Object System.Threading.Mutex($false, $mutexName)
+  if (-not $mutex.WaitOne(0)) {
+    Write-Log ("another helper already owns " + $Hotkey)
+    exit 3
+  }
+
+  Write-Log ("serving " + $Hotkey + " (parent " + $ParentPid + ")")
+  $watchdog = $null
+  if ($ParentPid -gt 0) {
+    $watchdog = New-Object System.Timers.Timer
+    $watchdog.Interval = 2000
+    $watchdog.AutoReset = $true
+    Register-ObjectEvent -InputObject $watchdog -EventName Elapsed -SourceIdentifier 'dsh-keynav-parent' -Action {
+      if (-not [DshKeyNav.WindowToggle]::ParentAlive($Event.MessageData)) {
+        [Environment]::Exit(0)
+      }
+    } -MessageData $ParentPid | Out-Null
+    $watchdog.Start()
+  }
+  $code = [DshKeyNav.WindowToggle]::Run($parsed.Modifiers, $parsed.VirtualKey, $ParentPid)
+  Write-Log ("helper exited with " + $code)
+  exit $code
+}
+catch {
+  Write-Log ("error: " + $_.Exception.Message)
+  Write-Host ("error: " + $_.Exception.Message)
+  exit 1
+}
