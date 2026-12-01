@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
   Global show/hide hotkey for the DSH NEXT desktop window.
 
@@ -21,7 +21,8 @@ param(
   [switch]$SelfTest,
   [switch]$TestHotkey,
   [switch]$ToggleOnce,
-  [switch]$ShowProbe
+  [switch]$ShowProbe,
+  [switch]$ToggleProbe
 )
 
 $ErrorActionPreference = 'Stop'
@@ -352,7 +353,27 @@ namespace DshKeyNav
             return iconic ? "restored" : "shown";
         }
 
-        /// <summary>Hide the window when it is showing, otherwise restore and focus it.</summary>
+        /// <summary>
+        /// Whether the window (or another window of the same process, such as a modal)
+        /// currently owns the foreground.
+        /// </summary>
+        public static bool IsActive(IntPtr target)
+        {
+            IntPtr foreground = GetForegroundWindow();
+            if (foreground == IntPtr.Zero) return false;
+            if (foreground == target) return true;
+            uint foregroundPid;
+            GetWindowThreadProcessId(foreground, out foregroundPid);
+            uint targetPid;
+            GetWindowThreadProcessId(target, out targetPid);
+            return foregroundPid != 0 && foregroundPid == targetPid;
+        }
+
+        /// <summary>
+        /// Toggle the window: hide it only when it already owns the foreground,
+        /// otherwise bring it forward. A visible but background window must be focused,
+        /// not hidden, or one hotkey press would look like it did nothing.
+        /// </summary>
         public static string Toggle()
         {
             IntPtr target = lastTarget;
@@ -364,9 +385,14 @@ namespace DshKeyNav
             bool iconic = IsIconic(target);
             if (visible && !iconic)
             {
-                ShowWindow(target, SW_HIDE);
-                hiddenByUs = true;
-                return "hidden";
+                if (IsActive(target))
+                {
+                    ShowWindow(target, SW_HIDE);
+                    hiddenByUs = true;
+                    return "hidden";
+                }
+                ForceForeground(target);
+                return "focused";
             }
 
             // We hid it ourselves, so the matching Win32 show keeps Chromium's own
@@ -487,6 +513,15 @@ try {
     $ok = [DshKeyNav.WindowToggle]::TestRegister($parsed.Modifiers, $parsed.VirtualKey)
     Write-Host ("register " + $Hotkey + ": " + $ok)
     exit ($(if ($ok) { 0 } else { 2 }))
+  }
+
+  if ($ToggleProbe) {
+    $target = [DshKeyNav.WindowToggle]::FindTarget()
+    Write-Host ("active before: " + [DshKeyNav.WindowToggle]::IsActive($target))
+    $result = [DshKeyNav.WindowToggle]::Toggle()
+    Write-Host ("toggle: " + $result)
+    Write-Host ("visible after: " + [DshKeyNav.WindowToggle]::IsVisible($target) + " active after: " + [DshKeyNav.WindowToggle]::IsActive($target))
+    exit 0
   }
 
   if ($ShowProbe) {
