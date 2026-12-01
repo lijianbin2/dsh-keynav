@@ -1,25 +1,27 @@
 # 发布与上架
 
-包名 `dsh-keynav`，当前版本 **1.1.0**，仓库 `https://github.com/lijianbin2/dsh-keynav`。
+包名 `dsh-keynav`，当前版本 **1.2.0**，仓库 `https://github.com/lijianbin2/dsh-keynav`。
+
+**发布渠道：GitHub Release 预构建包**（npm 账号走不通，已放弃 npm 方案）。
 
 两个已配置的市场索引都不是「上传接口」，而是**从 npm + GitHub 自动同步**出来的：
 
 | 市场 | 索引地址 | 收录方式 |
 | --- | --- | --- |
-| DSH Plugin Market（realguan） | `https://cdn.jsdelivr.net/gh/realguan/dsh-plugin-market@dist/dsh-index.json` | 每天 03:17 UTC 重建，条目来自 [awesome-dsh-plugin](https://awesome-dsh-plugin.com/)（CC0），逐条回源核实 npm 版本 / Git commit |
-| dshfind | `https://api.dshfind.com/market/dsh-index.json` | 每日从 GitHub 同步，只收「npm 包与仓库对得上」的插件 |
+| DSH Plugin Market（realguan） | `https://cdn.jsdelivr.net/gh/realguan/dsh-plugin-market@dist/dsh-index.json` | 每天 03:17 UTC 重建，条目来自 [awesome-dsh-plugin](https://awesome-dsh-plugin.com/)（CC0），逐条回源核实 npm 版本 / Git commit / Release 包 |
+| dshfind | `https://api.dshfind.com/market/dsh-index.json` | 每日从 GitHub 同步，优先 npm 包；没有 npm 时按仓库与 Release 处理 |
 
-所以顺序是：**推仓库 → 发 npm → 进收录清单 → 等索引重建**。
+所以顺序是：**推仓库 → 发 Release 预构建包 → 清单条目写 `tarball:` → 等索引重建**。
 
 ## 当前发布状态（2026-12-01）
 
 | 项 | 状态 |
 | --- | --- |
-| npm | **待发布**。包名 `dsh-keynav` 仍未被占用；`npm publish --dry-run` 通过（19 个文件、31.6 kB）。本机未登录，等你注册好账号后执行 ② |
-| GitHub Release | **已删除**（原 v1.1.0 与 tag 均已移除），改走 npm，不再维护 tarball |
-| awesome-dsh-plugin 条目 | **更新 PR #20316 已通过全部 CI**（check / success），待维护者合并；已去掉 `tarball:`，改为 npm 渠道，并修正「不占 Host 服务」的旧说明 |
-| DSH Plugin Market（realguan） | 已收录，当前钉在 `f36e0c2`（旧代码）。PR 合并 + npm 发布后，下一次每日重建会更新版本与描述 |
-| dsh-plugin-catalog / dshfind | 0 命中；两者只收 npm 包，发布 npm 后自动出现 |
+| 版本 | **1.2.0**（消息历史、模型选择、全局窗口热键） |
+| GitHub Release | **v1.2.0**，附 `dsh-keynav-1.2.0.tgz`（30.9 KB），`https://github.com/lijianbin2/dsh-keynav/releases/download/v1.2.0/dsh-keynav-1.2.0.tgz`，已验证 HTTP 200 |
+| awesome-dsh-plugin 条目 | **更新 PR #20316 待合并**：单文件、已加 `tarball:` 指向 v1.2.0、并修正「不占 Host 服务」的旧说明 |
+| DSH Plugin Market（realguan） | 已收录旧版本（钉在 `f36e0c2`）；PR 合并后下一次每日重建更新版本与描述 |
+| dsh-plugin-catalog / dshfind | 只收 npm 包，当前 0 命中；本插件不发 npm，接受这一结果 |
 
 ## 已经就绪的东西
 
@@ -45,30 +47,31 @@ git push -u origin main
 推完在仓库 About 里加 topic：`dsh`、`dsh-plugin`、`deepseek-harness`（dshfind 与
 awesome-deepseek-harness 按 topic 同步）。
 
-## ② 发布 npm（当前唯一发布渠道）
-
-发布前自检（不需要登录，只打印将要上传的内容）：
+## ② 发布 Release 预构建包（当前渠道）
 
 ```powershell
 cd H:\DSH\dsh-keynav
-npm pack --dry-run
-npm publish --dry-run --access public
+npm pack                                   # 生成 dsh-keynav-<version>.tgz
+# 建 tag 并上传资产（GitHub 网页同样可以：Releases → Draft a new release）
 ```
 
-应看到 19 个文件、约 31.6 kB，包含 `client.js`、`index.js`、`host/toggle-window.ps1`、
-`cordis.patch.yml`、8 个 locale、`docs/`、`icon.svg`、LICENSE、README、CHANGELOG。
+清单条目里用**钉住 tag** 的地址（文件名带版本号在此写法下是安全的）：
 
-正式发布：
-
-```powershell
-npm login                    # 交互式
-npm whoami                   # 确认身份
-npm publish --access public
-npm view dsh-keynav version  # 应输出 1.1.0
+```yaml
+tarball: https://github.com/lijianbin2/dsh-keynav/releases/download/v1.2.0/dsh-keynav-1.2.0.tgz
 ```
 
-发布后会自动进入 dsh-plugin-catalog 与 dshfind 的采集范围（它们按 npm 包名 +
-`repository` 字段与仓库关联），README 里说明的列表条目也会显示下载量。
+不要用 `latest/download/` 配带版本号的文件名——下一次发版就会 404。
+
+## ③ 升版本的时机
+
+**每次上传市场（发 Release / 更新条目）时升一次版本**，并同步三处：
+
+1. `package.json` 的 `version`；
+2. `CHANGELOG.md` 新增一节；
+3. `market/dsh-index.json` 的 `versions[0]`（`version` 与 `publishTimestamp`）。
+
+本次 1.1.0 → 1.2.0 就是按此执行的。
 
 ## ③ 立刻能在自己的 Discover 里看到（不必等市场收录）
 
