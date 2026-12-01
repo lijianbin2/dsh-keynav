@@ -20,10 +20,10 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 版本 | **1.2.0**（消息历史、模型选择、全局窗口热键） |
+| 版本 | **1.2.1**（消息历史、模型选择、全局窗口热键；并修复托盘恢复后界面卡死） |
 | 安装方式 | `dsh plugin add git+https://github.com/lijianbin2/dsh-keynav.git`，或在网页端用本地目录安装 |
 | npm / GitHub Release | 均不使用；仓库内无 release、无 tag |
-| awesome-dsh-plugin 条目 | **更新 PR #20316 待合并**：单文件、已去掉 `tarball:`、修正「不占 Host 服务」的旧说明 |
+| awesome-dsh-plugin 条目 | **更新 PR #20316 已通过全部 CI（check / success），待维护者合并**：单文件、已去掉 `tarball:`、修正「不占 Host 服务」的旧说明，正文已按 1.2.1 更新 |
 | DSH Plugin Market（realguan） | 已收录旧版本（钉在 `f36e0c2`）；PR 合并后下一次每日重建会更新版本与描述 |
 | dsh-plugin-catalog / dshfind | 只收 npm 包，当前 0 命中；不发 npm，接受这一结果 |
 
