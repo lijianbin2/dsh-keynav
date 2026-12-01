@@ -11,6 +11,16 @@
 
 所以顺序是：**推仓库 → 发 npm → 进收录清单 → 等索引重建**。
 
+## 当前发布状态（2026-12-01）
+
+| 项 | 状态 |
+| --- | --- |
+| GitHub Release | **v1.1.0**，附 `dsh-keynav-1.1.0.tgz`（31.6 KB），地址 `https://github.com/lijianbin2/dsh-keynav/releases/download/v1.1.0/dsh-keynav-1.1.0.tgz` |
+| awesome-dsh-plugin 条目 | 已合并的旧条目仍在，描述是早期版本；**更新 PR #20316 待合并**（单文件，新增 `tarball:`，改正「不占 Host 服务」的过时说明） |
+| DSH Plugin Market（realguan） | 已收录，当前钉在 `f36e0c2`（旧代码）。PR 合并后，下一次每日重建会重钉到最新提交并更新描述 |
+| dsh-plugin-catalog / dshfind | 0 命中；两者只收 npm 包，见下方 ② |
+| npm | **未发布**，本机未登录 |
+
 ## 已经就绪的东西
 
 ```text
