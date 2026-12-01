@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
   Global show/hide hotkey for the DSH NEXT desktop window.
 
@@ -20,7 +20,8 @@ param(
   [int]$ParentPid = 0,
   [switch]$SelfTest,
   [switch]$TestHotkey,
-  [switch]$ToggleOnce
+  [switch]$ToggleOnce,
+  [switch]$ShowProbe
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,6 +47,14 @@ namespace DshKeyNav
         private const int SW_SHOW = 5;
         private const int SW_RESTORE = 9;
         private const int WM_HOTKEY = 0x0312;
+        private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+        private static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOMOVE = 0x0002;
+        private const uint SWP_SHOWWINDOW = 0x0040;
+        private const uint RDW_INVALIDATE = 0x0001;
+        private const uint RDW_ALLCHILDREN = 0x0080;
+        private const uint RDW_UPDATENOW = 0x0100;
 
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT { public int Left, Top, Right, Bottom; }
@@ -92,6 +101,12 @@ namespace DshKeyNav
         private static extern bool ShowWindow(IntPtr hWnd, int command);
 
         [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern bool RedrawWindow(IntPtr hWnd, IntPtr rect, IntPtr region, uint flags);
+
+        [DllImport("user32.dll")]
         private static extern bool SetForegroundWindow(IntPtr hWnd);
 
         [DllImport("user32.dll")]
@@ -109,7 +124,74 @@ namespace DshKeyNav
         [DllImport("user32.dll")]
         private static extern IntPtr DispatchMessage(ref MSG message);
 
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+
+        [DllImport("user32.dll")]
+        private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
+
+        [DllImport("user32.dll")]
+        private static extern bool BringWindowToTop(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetActiveWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetFocus(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern void SwitchToThisWindow(IntPtr hWnd, bool altTab);
+
         private static IntPtr lastTarget = IntPtr.Zero;
+        private static bool hiddenByUs = false;
+
+        /// <summary>
+        /// Make the window foreground even though this helper never had focus.
+        /// Attaching to the foreground thread lifts the foreground lock that blocks
+        /// a background process's SetForegroundWindow.
+        /// </summary>
+        public static void ForceForeground(IntPtr hwnd)
+        {
+            uint ignored;
+            uint foregroundThread = GetWindowThreadProcessId(GetForegroundWindow(), out ignored);
+            uint ourThread = GetCurrentThreadId();
+            bool attached = foregroundThread != 0 && foregroundThread != ourThread
+                && AttachThreadInput(foregroundThread, ourThread, true);
+            try
+            {
+                SwitchToThisWindow(hwnd, true);
+                BringWindowToTop(hwnd);
+                SetForegroundWindow(hwnd);
+                SetActiveWindow(hwnd);
+                SetFocus(hwnd);
+            }
+            finally
+            {
+                if (attached) AttachThreadInput(foregroundThread, ourThread, false);
+            }
+        }
+
+        /// <summary>Public visibility probe for the wrapper script.</summary>
+        public static bool IsVisible(IntPtr hwnd) { return IsWindowVisible(hwnd); }
+
+        /// <summary>Public minimized probe for the wrapper script.</summary>
+        public static bool IsMinimizedWin(IntPtr hwnd) { return IsIconic(hwnd); }
+
+        /// <summary>Executable that owns a window, or null when it cannot be read.</summary>
+        public static string ProcessPathOfWindow(IntPtr hwnd)
+        {
+            try
+            {
+                uint pid;
+                GetWindowThreadProcessId(hwnd, out pid);
+                if (pid == 0) return null;
+                return Process.GetProcessById((int)pid).MainModule.FileName;
+            }
+            catch { return null; }
+        }
 
         /// <summary>One candidate window of the DSH NEXT process.</summary>
         public sealed class Candidate
@@ -187,26 +269,53 @@ namespace DshKeyNav
             return best == null ? IntPtr.Zero : best.Handle;
         }
 
+        /// <summary>
+        /// Make the window visible and force Chromium to repaint it.
+        ///
+        /// A window the app hid itself (close-to-tray) or one the user minimized keeps
+        /// Chromium's occlusion tracker in a paused state. Showing the HWND and then
+        /// toggling its topmost flag plus an immediate redraw makes the tracker
+        /// re-evaluate and resume painting, which is what a frozen-looking window needs.
+        /// </summary>
+        public static string ShowNow(IntPtr target, bool iconic)
+        {
+            ShowWindow(target, iconic ? SW_RESTORE : SW_SHOW);
+            ForceForeground(target);
+            SetWindowPos(target, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+            SetWindowPos(target, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+            RedrawWindow(target, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+            return iconic ? "restored" : "shown";
+        }
+
         /// <summary>Hide the window when it is showing, otherwise restore and focus it.</summary>
         public static string Toggle()
         {
             IntPtr target = lastTarget;
             if (target == IntPtr.Zero || !IsWindow(target)) target = FindTarget();
             if (target == IntPtr.Zero) return "no DSH NEXT window found";
+            lastTarget = target;
 
             bool visible = IsWindowVisible(target);
             bool iconic = IsIconic(target);
             if (visible && !iconic)
             {
                 ShowWindow(target, SW_HIDE);
-                lastTarget = target;
+                hiddenByUs = true;
                 return "hidden";
             }
 
-            ShowWindow(target, iconic ? SW_RESTORE : SW_SHOW);
-            SetForegroundWindow(target);
-            lastTarget = target;
-            return "shown";
+            // We hid it ourselves, so the matching Win32 show keeps Chromium's own
+            // visibility state symmetric and is instant.
+            if (hiddenByUs && !iconic)
+            {
+                hiddenByUs = false;
+                ShowWindow(target, SW_SHOW);
+                ForceForeground(target);
+                return "shown (fast)";
+            }
+
+            hiddenByUs = false;
+            return ShowNow(target, iconic);
         }
 
         /// <summary>Register the hotkey, then unregister immediately.</summary>
@@ -215,6 +324,20 @@ namespace DshKeyNav
             if (!RegisterHotKey(IntPtr.Zero, 1, (uint)modifiers, (uint)virtualKey)) return false;
             UnregisterHotKey(IntPtr.Zero, 1);
             return true;
+        }
+
+        /// <summary>Optional append-only log shared with the PowerShell wrapper.</summary>
+        public static string LogPath = null;
+
+        private static void Trace(string message)
+        {
+            if (LogPath == null) return;
+            try
+            {
+                System.IO.File.AppendAllText(LogPath,
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + message + Environment.NewLine);
+            }
+            catch { }
         }
 
         /// <summary>Serve the hotkey until the parent process disappears.</summary>
@@ -229,7 +352,7 @@ namespace DshKeyNav
                 if (result <= 0) break;
                 if (message.message == WM_HOTKEY)
                 {
-                    try { Toggle(); } catch { }
+                    try { Trace("toggle: " + Toggle()); } catch (Exception error) { Trace("toggle failed: " + error.Message); }
                     continue;
                 }
                 TranslateMessage(ref message);
@@ -298,6 +421,19 @@ try {
     exit ($(if ($ok) { 0 } else { 2 }))
   }
 
+  if ($ShowProbe) {
+    $target = [DshKeyNav.WindowToggle]::FindTarget()
+    Write-Host ("target: " + $target.ToInt64())
+    Write-Host ("before: visible=" + [DshKeyNav.WindowToggle]::IsVisible($target) + " iconic=" + [DshKeyNav.WindowToggle]::IsMinimizedWin($target))
+    Write-Host ("exe: " + [DshKeyNav.WindowToggle]::ProcessPathOfWindow($target))
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $result = [DshKeyNav.WindowToggle]::ShowNow($target, $false)
+    $sw.Stop()
+    Write-Host ("result: " + $result + " in " + $sw.ElapsedMilliseconds + "ms")
+    Write-Host ("after: visible=" + [DshKeyNav.WindowToggle]::IsVisible($target) + " iconic=" + [DshKeyNav.WindowToggle]::IsMinimizedWin($target))
+    exit 0
+  }
+
   if ($ToggleOnce) {
     $first = [DshKeyNav.WindowToggle]::Toggle()
     Start-Sleep -Milliseconds 900
@@ -313,6 +449,7 @@ try {
     exit 3
   }
 
+  [DshKeyNav.WindowToggle]::LogPath = $logPath
   Write-Log ("serving " + $Hotkey + " (parent " + $ParentPid + ")")
   $watchdog = $null
   if ($ParentPid -gt 0) {
