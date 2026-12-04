@@ -76,6 +76,12 @@ workspace list. DSH's shortcut catalog has no `Home`/`End` physical codes, so th
 plugin serves these two keys itself: they work everywhere the app is focused
 except a terminal or an open dialog, and they cannot be rebound in Settings.
 
+`Ctrl + ,` is also served by the plugin as a fallback. The built-in `settings.open`
+command is reported to miss presses, so the plugin catches the chord in the capture
+phase and clicks the Settings trigger button that advertises the same shortcut. A
+press is only swallowed when that trigger was found, so an unmounted settings shell
+still reaches the built-in handler.
+
 ## Which sessions Alt+↑ / Alt+↓ walks
 
 The workspace of the Session you are looking at, with the same rows the sidebar

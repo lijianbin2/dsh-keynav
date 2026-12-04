@@ -659,6 +659,28 @@ window.__ModuleLoader__.load({
      * @param ctx - the browser context the plugin runs on.
      * @returns a model-selector plan, or undefined without a usable Session.
      */
+    /** Localized aria labels of the shell Settings trigger, as a fallback lookup. */
+    const SETTINGS_LABELS = [
+      '设置', '設定', 'Settings', 'Ajustes', 'Réglages', 'Einstellungen', 'Настройки', 'Configurações',
+    ]
+
+    /**
+     * The shell Settings trigger button. It advertises the effective shortcut through
+     * `aria-keyshortcuts`, so that is the stable handle; the aria label is a fallback
+     * for platforms that omit the attribute.
+     * @returns the button element, or undefined when the settings shell is not mounted.
+     */
+    function settingsTrigger() {
+      if (typeof document === 'undefined') return undefined
+      const advertised = document.querySelector('button[aria-keyshortcuts*=","]')
+      if (advertised !== null) return advertised
+      for (const button of document.querySelectorAll('button[aria-label]')) {
+        const label = (button.getAttribute('aria-label') ?? '').trim()
+        if (SETTINGS_LABELS.includes(label)) return button
+      }
+      return undefined
+    }
+
     /**
      * Resolve the first or the last Session of the current workspace.
      * Alt+Home / Alt+End are not expressible as catalog shortcuts (Home and End
@@ -1154,6 +1176,27 @@ window.__ModuleLoader__.load({
             window.addEventListener('keydown', onKeyDown, true)
             return () => { window.removeEventListener('keydown', onKeyDown, true) }
           }, 'keynav: session first/last keys')
+
+          // Ctrl+, is served here as well: the built-in settings.open command is
+          // reported to miss presses, so the plugin clicks the shell Settings trigger
+          // itself. The press is only swallowed when a trigger was actually clicked,
+          // so an unmounted settings shell still reaches the built-in handler.
+          scope.effect(() => {
+            const onKeyDown = (event) => {
+              if (event.key !== ',') return
+              const primary = event.ctrlKey || event.metaKey
+              if (!primary || event.altKey || event.shiftKey) return
+              if (event.isComposing || event.repeat) return
+              if (document.querySelector('[role="dialog"][aria-modal="true"]') !== null) return
+              const trigger = settingsTrigger()
+              if (trigger === undefined) return
+              event.preventDefault()
+              event.stopPropagation()
+              trigger.click()
+            }
+            window.addEventListener('keydown', onKeyDown, true)
+            return () => { window.removeEventListener('keydown', onKeyDown, true) }
+          }, 'keynav: settings trigger fallback')
 
           // Bare arrows are fixed local input, not editable application bindings:
           // the shortcut service reserves them for text editing on Web/Linux.

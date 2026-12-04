@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`Ctrl+,` opens Settings through the shell trigger, as a fallback for a built-in
+  shortcut that frequently misses.** The plugin catches the press in the capture
+  phase and clicks the Settings trigger button that advertises the same shortcut,
+  so a mounted settings shell always opens. The press is only swallowed when a
+  trigger was found, so an unmounted shell still reaches the built-in handler.
 - **`Alt+Home` / `Alt+End` jump to the first or last Session of the current
   workspace** in the sidebar's session list. DSH's shortcut catalog cannot express
   `Home`/`End` (they are not physical codes there), so the plugin serves these two
