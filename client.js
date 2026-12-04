@@ -1185,7 +1185,7 @@ window.__ModuleLoader__.load({
             const onKeyDown = (event) => {
               if (event.key !== ',') return
               const primary = event.ctrlKey || event.metaKey
-              if (!primary || event.altKey || event.shiftKey) return
+              if (!primary || event.shiftKey) return
               if (event.isComposing || event.repeat) return
               if (document.querySelector('[role="dialog"][aria-modal="true"]') !== null) return
               const trigger = settingsTrigger()
