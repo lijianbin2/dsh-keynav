@@ -16,15 +16,15 @@
 
 所以顺序是：**推仓库 → 更新清单条目 → 等索引重建**。
 
-## 当前发布状态（2026-12-01）
+## 当前发布状态（2026-12-05）
 
 | 项 | 状态 |
 | --- | --- |
-| 版本 | **1.2.1**（消息历史、模型选择、全局窗口热键；并修复托盘恢复后界面卡死） |
+| 版本 | **1.3.0**（新增 `Alt+Home` / `Alt+End` 跳会话区首个/末个；含 1.2.1 托盘恢复修复与 1.2.2 失焦聚焦修复） |
 | 安装方式 | `dsh plugin add git+https://github.com/lijianbin2/dsh-keynav.git`，或在网页端用本地目录安装 |
 | npm / GitHub Release | 均不使用；仓库内无 release、无 tag |
-| awesome-dsh-plugin 条目 | **更新 PR #20316 已通过全部 CI（check / success），待维护者合并**：单文件、已去掉 `tarball:`、修正「不占 Host 服务」的旧说明，正文已按 1.2.1 更新 |
-| DSH Plugin Market（realguan） | 已收录旧版本（钉在 `f36e0c2`）；PR 合并后下一次每日重建会更新版本与描述 |
+| awesome-dsh-plugin 条目 | **PR #20316 已于 2026-12-01 合并**（当时是 1.2.0 的描述）；**新 PR #21148 待合并**，只把描述更新到 1.3.0（补 `Alt+Home` / `Alt+End`） |
+| DSH Plugin Market（realguan） | 已收录；合并后下一次每日重建会读到仓库里的 1.3.0 |
 | dsh-plugin-catalog / dshfind | 只收 npm 包，当前 0 命中；不发 npm，接受这一结果 |
 
 ## 已经就绪的东西
