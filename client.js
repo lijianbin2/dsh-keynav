@@ -36,6 +36,29 @@ window.__ModuleLoader__.load({
     /** Stable empty catalog so `useSyncExternalStore` never sees a fresh array. */
     const EMPTY_CATALOG = Object.freeze([])
 
+    /** Recent local key events, shown in the panel so a failing chord can be traced. */
+    const DIAGNOSTIC_LIMIT = 8
+    const diagnostics = { lines: Object.freeze([]), listeners: new Set() }
+    const diagnosticText = (event) => {
+      const mods = []
+      if (event.ctrlKey) mods.push('ctrl')
+      if (event.altKey) mods.push('alt')
+      if (event.shiftKey) mods.push('shift')
+      if (event.metaKey) mods.push('meta')
+      const target = event.target instanceof Element ? event.target.tagName.toLowerCase() : '?'
+      return mods.length === 0 ? 'key=' + event.key + ' target=' + target : mods.join('+') + '+' + event.key + ' target=' + target
+    }
+    const recordDiagnostic = (text) => {
+      const stamp = new Date().toLocaleTimeString()
+      diagnostics.lines = Object.freeze([stamp + ' ' + text, ...diagnostics.lines].slice(0, DIAGNOSTIC_LIMIT))
+      for (const listener of diagnostics.listeners) listener()
+    }
+    const subscribeDiagnostics = (listener) => {
+      diagnostics.listeners.add(listener)
+      return () => { diagnostics.listeners.delete(listener) }
+    }
+    const diagnosticSnapshot = () => diagnostics.lines
+
     const PANEL_PREVIOUS = 'keynav.panel.previous'
     const PANEL_NEXT = 'keynav.panel.next'
     const SESSION_PREVIOUS = 'keynav.session.previous'
@@ -70,6 +93,9 @@ window.__ModuleLoader__.load({
       sessionFirst: '第一个会话',
       sessionLast: '最后一个会话',
       firstLastNote: '会话区跳转用 Alt+Home / Alt+End：DSH 的快捷键目录不支持 Home/End，因此这两项是固定的本地按键，不能改绑。',
+      sectionDiagnostic: '诊断',
+      diagnosticEmpty: '按一次 Ctrl+, 后回到本页查看记录。',
+      diagnosticNote: '这里只记录本地按键事件，不联网。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -100,6 +126,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'First session',
       sessionLast: 'Last session',
       firstLastNote: 'Session jumps use Alt+Home / Alt+End. The shortcut catalog cannot express Home/End, so these are fixed local keys and cannot be rebound.',
+      sectionDiagnostic: 'Diagnostics',
+      diagnosticEmpty: 'Press Ctrl+, once, then return to this page to read the record.',
+      diagnosticNote: 'Only local key events are recorded here; nothing leaves the app.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -130,6 +159,9 @@ window.__ModuleLoader__.load({
       sessionFirst: '最初のセッション',
       sessionLast: '最後のセッション',
       firstLastNote: 'セッション移動は Alt+Home / Alt+End。ショートカット目録は Home/End を扱えないため、固定のローカルキーで変更できません。',
+      sectionDiagnostic: '診断',
+      diagnosticEmpty: 'Ctrl+, を一度押してからこのページに戻ると記録を確認できます。',
+      diagnosticNote: 'ここにはローカルのキーイベントだけを記録し、外部送信はしません。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -160,6 +192,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Primera sesión',
       sessionLast: 'Última sesión',
       firstLastNote: 'Los saltos de sesión usan Alt+Home / Alt+End. El catálogo de atajos no admite Home/End, así que son teclas locales fijas y no se pueden reasignar.',
+      sectionDiagnostic: 'Diagnóstico',
+      diagnosticEmpty: 'Pulsa Ctrl+, una vez y vuelve a esta página para ver el registro.',
+      diagnosticNote: 'Aquí solo se registran eventos de teclado locales; nada sale de la app.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -190,6 +225,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Première session',
       sessionLast: 'Dernière session',
       firstLastNote: 'Les sauts de session utilisent Alt+Home / Alt+End. Le catalogue de raccourcis ne gère pas Home/End : ce sont des touches locales fixes, non réassignables.',
+      sectionDiagnostic: 'Diagnostic',
+      diagnosticEmpty: 'Appuyez une fois sur Ctrl+, puis revenez sur cette page pour lire le journal.',
+      diagnosticNote: 'Seuls les événements clavier locaux sont enregistrés ici ; rien ne sort de l’app.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -220,6 +258,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Erste Sitzung',
       sessionLast: 'Letzte Sitzung',
       firstLastNote: 'Sitzungssprünge nutzen Alt+Home / Alt+End. Der Kürzelkatalog kennt Home/End nicht, daher sind dies feste lokale Tasten ohne Neubelegung.',
+      sectionDiagnostic: 'Diagnose',
+      diagnosticEmpty: 'Drücke einmal Ctrl+, und kehre dann zu dieser Seite zurück, um das Protokoll zu sehen.',
+      diagnosticNote: 'Hier werden nur lokale Tastenereignisse festgehalten; nichts verlässt die App.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -250,6 +291,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Первая сессия',
       sessionLast: 'Последняя сессия',
       firstLastNote: 'Переходы по сессиям используют Alt+Home / Alt+End. Каталог сочетаний не поддерживает Home/End, поэтому это фиксированные локальные клавиши без переназначения.',
+      sectionDiagnostic: 'Диагностика',
+      diagnosticEmpty: 'Нажмите Ctrl+, один раз и вернитесь на эту страницу, чтобы увидеть запись.',
+      diagnosticNote: 'Здесь фиксируются только локальные события клавиатуры; ничего не отправляется.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -280,6 +324,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Primeira sessão',
       sessionLast: 'Última sessão',
       firstLastNote: 'Os saltos de sessão usam Alt+Home / Alt+End. O catálogo de atalhos não suporta Home/End, por isso são teclas locais fixas e não podem ser reatribuídas.',
+      sectionDiagnostic: 'Diagnóstico',
+      diagnosticEmpty: 'Pressione Ctrl+, uma vez e volte a esta página para ver o registro.',
+      diagnosticNote: 'Aqui só são registados eventos locais de teclado; nada sai da aplicação.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -972,6 +1019,7 @@ window.__ModuleLoader__.load({
       const fixedCatalog = props.fixedCatalog
       const entries = useSyncExternalStore(catalog.subscribe, catalog.getSnapshot)
       const fixedEntries = useSyncExternalStore(fixedCatalog.subscribe, fixedCatalog.getSnapshot)
+      const diagLines = useSyncExternalStore(subscribeDiagnostics, diagnosticSnapshot)
 
       const keycaps = (id) => {
         const entry = entries.find(candidate => candidate.id === id)
@@ -1030,6 +1078,12 @@ window.__ModuleLoader__.load({
               h('h2', { className: 'kn-card-title' }, t('sectionGlobal')),
               globalRow,
               h('p', { className: 'kn-note' }, t('globalNote'))),
+            h('section', { className: 'kn-card' },
+              h('h2', { className: 'kn-card-title' }, t('sectionDiagnostic')),
+              diagLines.length === 0
+                ? h('p', { className: 'kn-note' }, t('diagnosticEmpty'))
+                : h('ul', { className: 'kn-note' }, diagLines.map((line, index) => h('li', { key: String(index) }, line))),
+              h('p', { className: 'kn-note' }, t('diagnosticNote'))),
             h('p', { className: 'kn-note' }, t('desktopOnly')))))
     }
 
@@ -1190,10 +1244,15 @@ window.__ModuleLoader__.load({
             const panelOpen = () =>
               typeof document !== 'undefined' && document.querySelector('[data-shortcut-modal="settings"]') !== null
             const onKeyDown = (event) => {
+              if (event.key === ',' && (event.ctrlKey || event.metaKey)) recordDiagnostic('keydown ' + diagnosticText(event))
               if (!isChord(event) || event.isComposing || event.repeat) return
               pressed = true
             }
             const onKeyUp = (event) => {
+              if (event.key === ',' && (event.ctrlKey || event.metaKey)) {
+                const triggerLabel = (() => { const found = settingsTrigger(); return found === undefined ? 'none' : String(found.getAttribute('aria-label') ?? 'unnamed') })()
+                recordDiagnostic('keyup ' + diagnosticText(event) + ' panel=' + (panelOpen() ? 'open' : 'closed') + ' trigger=' + triggerLabel)
+              }
               if (!pressed || !isChord(event)) return
               pressed = false
               if (panelOpen()) return
@@ -1202,6 +1261,7 @@ window.__ModuleLoader__.load({
               event.preventDefault()
               event.stopPropagation()
               trigger.click()
+              recordDiagnostic('clicked trigger')
             }
             window.addEventListener('keydown', onKeyDown, true)
             window.addEventListener('keyup', onKeyUp, true)
