@@ -44,6 +44,8 @@ window.__ModuleLoader__.load({
     const MESSAGE_PREVIOUS = 'keynav.message.previous'
     const MESSAGE_NEXT = 'keynav.message.next'
     const MODEL_SELECT = 'keynav.model.select'
+    const CONVERSATION_TOP = 'keynav.conversation.top'
+    const CONVERSATION_BOTTOM = 'keynav.conversation.bottom'
 
     const zh = {
       panel: '键盘导航',
@@ -67,6 +69,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: '全局',
       globalToggle: '显示/隐藏 DSH 窗口',
       globalNote: '由 Host 注册的 Windows 全局热键，窗口失焦时也能用。这是插件默认值；在 cordis.patch.yml 的 config.hotkey 中修改后，本页不会自动跟随。',
+      sectionConversation: '对话滚动',
+      conversationTop: '滚动到对话顶部',
+      conversationBottom: '滚动到对话底部',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -94,6 +99,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: 'Global',
       globalToggle: 'Show/hide the DSH window',
       globalNote: 'A Windows-wide hotkey registered by the Host, so it also works while the window is unfocused. This is the plugin default; changing config.hotkey in cordis.patch.yml does not update this page.',
+      sectionConversation: 'Conversation scroll',
+      conversationTop: 'Scroll to the top of the conversation',
+      conversationBottom: 'Scroll to the bottom of the conversation',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -121,6 +129,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: 'グローバル',
       globalToggle: 'DSH ウィンドウの表示/非表示',
       globalNote: 'Host が登録する Windows 全体のホットキーで、ウィンドウが非アクティブでも動作します。これはプラグインの既定値です。cordis.patch.yml の config.hotkey を変えても本ページには反映されません。',
+      sectionConversation: '会話のスクロール',
+      conversationTop: '会話の先頭へ',
+      conversationBottom: '会話の末尾へ',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -148,6 +159,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: 'Global',
       globalToggle: 'Mostrar u ocultar la ventana de DSH',
       globalNote: 'Atajo global de Windows registrado por el Host, así que funciona aunque la ventana no tenga el foco. Es el valor por defecto; cambiar config.hotkey en cordis.patch.yml no actualiza esta página.',
+      sectionConversation: 'Desplazamiento de la conversación',
+      conversationTop: 'Ir al inicio de la conversación',
+      conversationBottom: 'Ir al final de la conversación',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -175,6 +189,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: 'Global',
       globalToggle: 'Afficher/masquer la fenêtre DSH',
       globalNote: 'Raccourci Windows global enregistré par le Host, il fonctionne donc même sans focus. C’est la valeur par défaut ; modifier config.hotkey dans cordis.patch.yml ne met pas cette page à jour.',
+      sectionConversation: 'Défilement de la conversation',
+      conversationTop: 'Aller en haut de la conversation',
+      conversationBottom: 'Aller en bas de la conversation',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -202,6 +219,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: 'Global',
       globalToggle: 'DSH-Fenster ein-/ausblenden',
       globalNote: 'Windows-weites Kürzel, das der Host registriert; es wirkt auch ohne Fensterfokus. Dies ist der Standardwert; eine Änderung von config.hotkey in cordis.patch.yml aktualisiert diese Seite nicht.',
+      sectionConversation: 'Unterhaltung scrollen',
+      conversationTop: 'Zum Anfang der Unterhaltung',
+      conversationBottom: 'Zum Ende der Unterhaltung',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -229,6 +249,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: 'Глобально',
       globalToggle: 'Показать/скрыть окно DSH',
       globalNote: 'Глобальное сочетание Windows, зарегистрированное Host, поэтому работает и без фокуса на окне. Это значение по умолчанию; изменение config.hotkey в cordis.patch.yml не обновляет эту страницу.',
+      sectionConversation: 'Прокрутка диалога',
+      conversationTop: 'В начало диалога',
+      conversationBottom: 'В конец диалога',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -256,6 +279,9 @@ window.__ModuleLoader__.load({
       sectionGlobal: 'Global',
       globalToggle: 'Mostrar/ocultar a janela do DSH',
       globalNote: 'Atalho global do Windows registado pelo Host, por isso funciona mesmo sem foco. Este é o valor predefinido; alterar config.hotkey em cordis.patch.yml não atualiza esta página.',
+      sectionConversation: 'Rolagem da conversa',
+      conversationTop: 'Ir para o início da conversa',
+      conversationBottom: 'Ir para o fim da conversa',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -635,6 +661,40 @@ window.__ModuleLoader__.load({
      * @param ctx - the browser context the plugin runs on.
      * @returns a model-selector plan, or undefined without a usable Session.
      */
+    /**
+     * The Conversation's own scrollport. The chat view renders its list inside the
+     * documented `[data-conversation-scroll]` element, so scrolling that one keeps
+     * the virtual list and its follow behaviour in charge.
+     * @returns the scrollable element, or undefined when the Conversation is absent.
+     */
+    function conversationScroller() {
+      if (typeof document === 'undefined') return undefined
+      const candidates = document.querySelectorAll('[data-conversation-scroll]')
+      let fallback
+      for (const element of candidates) {
+        if (fallback === undefined) fallback = element
+        if (element.scrollHeight > element.clientHeight + 1) return element
+      }
+      return fallback
+    }
+
+    /**
+     * Resolve a jump to the top or the bottom of the loaded Conversation.
+     * @param ctx - the browser context the plugin runs on.
+     * @param to - `top` or `bottom`.
+     * @returns the scroll action, or undefined without a presented Session.
+     */
+    function planConversation(ctx, to) {
+      if (currentSession(ctx) === undefined) return undefined
+      const scroller = conversationScroller()
+      if (scroller === undefined) return undefined
+      return {
+        run() {
+          scroller.scrollTo({ top: to === 'top' ? 0 : scroller.scrollHeight, behavior: 'auto' })
+        },
+      }
+    }
+
     function planModel(ctx) {
       const current = currentSession(ctx)
       if (current === undefined) return undefined
@@ -943,6 +1003,11 @@ window.__ModuleLoader__.load({
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionInput')),
               row(FOCUS_INPUT, 'focusInput')),
+
+            h('section', { className: 'kn-card' },
+              h('h2', { className: 'kn-card-title' }, t('sectionConversation')),
+              row(CONVERSATION_TOP, 'conversationTop'),
+              row(CONVERSATION_BOTTOM, 'conversationBottom')),
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionMessages')),
               row(MESSAGE_PREVIOUS, 'messagePrevious'),
@@ -1069,6 +1134,24 @@ window.__ModuleLoader__.load({
           }, () => {
             const target = planFocus(scope)
             return target === undefined ? undefined : { run: () => { applyFocus(target, scope) } }
+          })
+          register(CONVERSATION_TOP, 'conversationTop', ['conversation top', 'scroll to top'], {
+            'desktop:macos': { code: 'ArrowUp', modifiers: ['primary', 'alt'] },
+            'desktop:windows': { code: 'ArrowUp', modifiers: ['primary', 'alt'] },
+            'web:macos': { code: 'ArrowUp', modifiers: ['primary', 'alt'] },
+            'web:windows': { code: 'ArrowUp', modifiers: ['primary', 'alt'] },
+          }, () => {
+            const target = planConversation(scope, 'top')
+            return target === undefined ? undefined : { run: () => { target.run() } }
+          })
+          register(CONVERSATION_BOTTOM, 'conversationBottom', ['conversation bottom', 'scroll to bottom'], {
+            'desktop:macos': { code: 'ArrowDown', modifiers: ['primary', 'alt'] },
+            'desktop:windows': { code: 'ArrowDown', modifiers: ['primary', 'alt'] },
+            'web:macos': { code: 'ArrowDown', modifiers: ['primary', 'alt'] },
+            'web:windows': { code: 'ArrowDown', modifiers: ['primary', 'alt'] },
+          }, () => {
+            const target = planConversation(scope, 'bottom')
+            return target === undefined ? undefined : { run: () => { target.run() } }
           })
           register(MODEL_SELECT, 'modelSelect', ['select model', 'model selector', 'switch model'], {
             'desktop:macos': { code: 'KeyM', modifiers: ['primary'] },

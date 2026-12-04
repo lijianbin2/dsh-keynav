@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **`Ctrl+Alt+↑` / `Ctrl+Alt+↓` jump to the top or bottom of the Conversation.**
+  Both are editable commands with Desktop and Web defaults; they scroll the
+  chat's own `[data-conversation-scroll]` viewport so virtualisation, paging and
+  follow behaviour keep working. The panel lists them under a new "Conversation
+  scroll" card.
+
 ## 1.2.2
 
 - **Fix: one press focuses a visible but background window instead of hiding it.**
