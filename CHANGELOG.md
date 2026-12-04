@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - **`Alt+Home` / `Alt+End` jump to the first or last Session of the current
   workspace** in the sidebar's session list. DSH's shortcut catalog cannot express
