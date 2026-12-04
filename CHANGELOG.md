@@ -2,11 +2,10 @@
 
 ## Unreleased
 
-- **`Ctrl+Alt+↑` / `Ctrl+Alt+↓` jump to the top or bottom of the Conversation.**
-  Both are editable commands with Desktop and Web defaults; they scroll the
-  chat's own `[data-conversation-scroll]` viewport so virtualisation, paging and
-  follow behaviour keep working. The panel lists them under a new "Conversation
-  scroll" card.
+- **`Alt+Home` / `Alt+End` jump to the first or last Session of the current
+  workspace** in the sidebar's session list. DSH's shortcut catalog cannot express
+  `Home`/`End` (they are not physical codes there), so the plugin serves these two
+  fixed local keys itself; the panel lists them and notes they are not rebindable.
 
 ## 1.2.2
 

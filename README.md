@@ -22,11 +22,11 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
 | `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft. |
-| `Ctrl + Alt + ↑` | `Ctrl + Alt + ↑` | Jumps to the top of the loaded Conversation. |
-| `Ctrl + Alt + ↓` | `Ctrl + Alt + ↓` | Jumps to the bottom of the loaded Conversation. |
+| `Alt + Home` | `Alt + Home` | Jumps to the **first** Session of the current workspace's session list. |
+| `Alt + End` | `Alt + End` | Jumps to the **last** Session of that list. |
 | `Ctrl + Alt + D` (Windows, system-wide) | same | Shows or hides the DSH desktop window, even while another application has focus. Registered by the Host half, not by the shortcut catalog. |
 
-On macOS `Ctrl` is `Cmd` (`primary`). The eight editable commands appear in
+On macOS `Ctrl` is `Cmd` (`primary`). The six editable commands appear in
 **Settings → General → Keyboard shortcuts**, where they can be rebound, cleared,
 or restored; the plugin's panel shows their effective keycaps. Message-history
 `↑`/`↓` are fixed local input and appear as read-only rows, because the shortcut
@@ -71,10 +71,10 @@ launcher uses a collapsed synthetic span, so opening the picker, choosing a
 model, or pressing Escape leaves an existing draft untouched. Addressed
 subagent Sessions do not expose Agent-bound model selection and are left alone.
 
-`Ctrl + Alt + ↑` / `Ctrl + Alt + ↓` scroll the Conversation's own viewport, the
-`[data-conversation-scroll]` element the chat view renders its list inside, so
-virtualisation, paging and follow behaviour stay in charge. They jump the loaded
-window only; the top action does not fetch older history.
+`Alt + Home` / `Alt + End` jump to the first or the last Session of that same
+workspace list. DSH's shortcut catalog has no `Home`/`End` physical codes, so the
+plugin serves these two keys itself: they work everywhere the app is focused
+except a terminal or an open dialog, and they cannot be rebound in Settings.
 
 ## Which sessions Alt+↑ / Alt+↓ walks
 
