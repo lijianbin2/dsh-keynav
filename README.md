@@ -80,7 +80,9 @@ except a terminal or an open dialog, and they cannot be rebound in Settings.
 command is reported to miss presses, so the plugin catches the chord in the capture
 phase and clicks the Settings trigger button that advertises the same shortcut. A
 press is only swallowed when that trigger was found, so an unmounted settings shell
-still reaches the built-in handler.
+still reaches the built-in handler. On Desktop the main process consumes `Ctrl + ,`
+before the page sees it, so `Ctrl + Alt + ,` is served as well — that one reaches the
+page and works the same way.
 
 ## Which sessions Alt+↑ / Alt+↓ walks
 
