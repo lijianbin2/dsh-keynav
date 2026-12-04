@@ -2,13 +2,6 @@
 
 ## Unreleased
 
-- **`Ctrl+,` and `Ctrl+Alt+,` open Settings through the shell trigger.** The desktop
-  main process intercepts `Ctrl+,` on key **down** before the page sees it, so the
-  plugin remembers the press and serves it on key **up**, which is not intercepted:
-  if the native path already opened the shell panel the release is ignored, and a
-  still-closed panel is opened by clicking the Settings trigger. `Ctrl+Alt+,` passes
-  the native guard entirely. Both chords only swallow the press when that trigger was
-  actually found, so an unmounted shell still reaches the built-in handler.
 - **`Alt+Home` / `Alt+End` jump to the first or last Session of the current
   workspace** in the sidebar's session list. DSH's shortcut catalog cannot express
   `Home`/`End` (they are not physical codes there), so the plugin serves these two
