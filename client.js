@@ -1177,17 +1177,26 @@ window.__ModuleLoader__.load({
             return () => { window.removeEventListener('keydown', onKeyDown, true) }
           }, 'keynav: session first/last keys')
 
-          // Ctrl+, is served here as well: the built-in settings.open command is
-          // reported to miss presses, so the plugin clicks the shell Settings trigger
-          // itself. The press is only swallowed when a trigger was actually clicked,
-          // so an unmounted settings shell still reaches the built-in handler.
+          // Ctrl+, and Ctrl+Alt+, open Settings through the shell trigger.
+          //
+          // The desktop main process intercepts Ctrl+, on keyDown before the page sees
+          // it, so a renderer keydown handler can never fire for that chord. KeyUp is
+          // not intercepted, so the press is remembered and served on release: if the
+          // shell already opened its panel from the native path the release is ignored,
+          // and only a still-closed panel is opened by clicking the trigger.
           scope.effect(() => {
+            let pressed = false
+            const isChord = (event) => event.key === ',' && (event.ctrlKey || event.metaKey) && !event.shiftKey
+            const panelOpen = () =>
+              typeof document !== 'undefined' && document.querySelector('[data-shortcut-modal="settings"]') !== null
             const onKeyDown = (event) => {
-              if (event.key !== ',') return
-              const primary = event.ctrlKey || event.metaKey
-              if (!primary || event.shiftKey) return
-              if (event.isComposing || event.repeat) return
-              if (document.querySelector('[role="dialog"][aria-modal="true"]') !== null) return
+              if (!isChord(event) || event.isComposing || event.repeat) return
+              pressed = true
+            }
+            const onKeyUp = (event) => {
+              if (!pressed || !isChord(event)) return
+              pressed = false
+              if (panelOpen()) return
               const trigger = settingsTrigger()
               if (trigger === undefined) return
               event.preventDefault()
@@ -1195,7 +1204,11 @@ window.__ModuleLoader__.load({
               trigger.click()
             }
             window.addEventListener('keydown', onKeyDown, true)
-            return () => { window.removeEventListener('keydown', onKeyDown, true) }
+            window.addEventListener('keyup', onKeyUp, true)
+            return () => {
+              window.removeEventListener('keydown', onKeyDown, true)
+              window.removeEventListener('keyup', onKeyUp, true)
+            }
           }, 'keynav: settings trigger fallback')
 
           // Bare arrows are fixed local input, not editable application bindings:
