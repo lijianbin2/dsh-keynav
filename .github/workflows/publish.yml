@@ -1,7 +1,7 @@
 name: publish
 
-# Publishes the package to npm through Trusted Publishing (OIDC): no long-lived
-# token and no one-time password, because npm verifies this workflow identity.
+# Publishes the package to npm through Trusted Publishing (OIDC): npm verifies this
+# workflow identity, so no long-lived token and no one-time password is involved.
 on:
   release:
     types: [published]
@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Trusted publishing only works when npm has no static credential to use.
-      # setup-node writes a placeholder token into .npmrc, so clear it here.
       NODE_AUTH_TOKEN: ''
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +31,21 @@ jobs:
         run: |
           npm config delete //registry.npmjs.org/:_authToken || true
           rm -f "$HOME/.npmrc"
-          npm config list
 
-      - run: npm --version
-      - run: npm publish --access public
+      - name: Check whether this version is already on the registry
+        id: check
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "dsh-keynav@$version" version >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "dsh-keynav@$version is already published; nothing to do."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A republish of an existing version is rejected by npm, so only publish new
+      # versions. Failure here is a real failure.
+      - name: Publish
+        if: steps.check.outputs.skip != 'true'
+        run: npm publish --access public
