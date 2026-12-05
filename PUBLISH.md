@@ -24,7 +24,7 @@
 | npm | **已发布 1.3.0**：`dist-tags.latest = 1.3.0`，`https://registry.npmjs.org/dsh-keynav/-/dsh-keynav-1.3.0.tgz` 可下载（35.9 kB），`npm install dsh-keynav@1.3.0` 实测通过。首次发布时 npm 会先挂 `0.0.0-stage` 占位，几分钟后自动变成正式版本 |
 | 安装方式 | `dsh plugin add dsh-keynav`（npm）、`dsh plugin add git+https://github.com/lijianbin2/dsh-keynav.git`（源码），或网页端本地目录安装 |
 | GitHub Release | 不使用；仓库内无 release、无 tag |
-| 可信发布 | 工作流 `.github/workflows/publish.yml` 已就位（OIDC，无 token、无验证码），但需在 npm 包页面的 **Trusted Publishers** 里登记 `lijianbin2/dsh-keynav` + `publish.yml` 后才会生效；未登记时该工作流会以 401/404 失败，本地发布不受影响 |
+| 可信发布 | **已配置并生效**：npm 包 `dsh-keynav` 的 Trusted Publisher = GitHub Actions（owner `lijianbin2`、repo `dsh-keynav`、workflow `publish.yml`，权限 publish + stage publish，配置 id `a0074a7e-ccfb-45b3-8256-0c675b906159`）。工作流走 OIDC，不需要 token、不需要验证码；已实测：同一版本重复触发时 npm 返回「不能覆盖已发布版本」，说明身份鉴权已通过 |
 | awesome-dsh-plugin 条目 | **PR #20316（1.2.0 描述）与 PR #21148（1.3.0 描述）均已合并**，条目现在是 1.3.0 的行为描述 |
 | DSH Plugin Market（realguan） | 已收录；下一次每日重建会读到仓库里的 1.3.0，并按 npm 版本核对 |
 | dsh-plugin-catalog / dshfind | 之前只收 npm 包，现在 npm 已发布，下次同步应能命中 |
