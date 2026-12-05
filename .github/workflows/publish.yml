@@ -1,0 +1,30 @@
+name: publish
+
+# Publishes the package to npm through Trusted Publishing (OIDC): no long-lived
+# token and no one-time password, because npm verifies this workflow identity.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs a recent npm; the bundled one may be older.
+      - run: npm install -g npm@latest
+
+      - run: npm --version
+      - run: npm whoami || true
+      - run: npm publish --access public
