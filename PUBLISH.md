@@ -21,11 +21,13 @@
 | 项 | 状态 |
 | --- | --- |
 | 版本 | **1.3.0**（新增 `Alt+Home` / `Alt+End` 跳会话区首个/末个；含 1.2.1 托盘恢复修复与 1.2.2 失焦聚焦修复） |
-| 安装方式 | `dsh plugin add git+https://github.com/lijianbin2/dsh-keynav.git`，或在网页端用本地目录安装 |
-| npm / GitHub Release | 均不使用；仓库内无 release、无 tag |
-| awesome-dsh-plugin 条目 | **PR #20316 已于 2026-12-01 合并**（当时是 1.2.0 的描述）；**新 PR #21148 待合并**，只把描述更新到 1.3.0（补 `Alt+Home` / `Alt+End`） |
-| DSH Plugin Market（realguan） | 已收录；合并后下一次每日重建会读到仓库里的 1.3.0 |
-| dsh-plugin-catalog / dshfind | 只收 npm 包，当前 0 命中；不发 npm，接受这一结果 |
+| npm | **已发布 1.3.0**：`dist-tags.latest = 1.3.0`，`https://registry.npmjs.org/dsh-keynav/-/dsh-keynav-1.3.0.tgz` 可下载（35.9 kB），`npm install dsh-keynav@1.3.0` 实测通过。首次发布时 npm 会先挂 `0.0.0-stage` 占位，几分钟后自动变成正式版本 |
+| 安装方式 | `dsh plugin add dsh-keynav`（npm）、`dsh plugin add git+https://github.com/lijianbin2/dsh-keynav.git`（源码），或网页端本地目录安装 |
+| GitHub Release | 不使用；仓库内无 release、无 tag |
+| 可信发布 | 工作流 `.github/workflows/publish.yml` 已就位（OIDC，无 token、无验证码），但需在 npm 包页面的 **Trusted Publishers** 里登记 `lijianbin2/dsh-keynav` + `publish.yml` 后才会生效；未登记时该工作流会以 401/404 失败，本地发布不受影响 |
+| awesome-dsh-plugin 条目 | **PR #20316（1.2.0 描述）与 PR #21148（1.3.0 描述）均已合并**，条目现在是 1.3.0 的行为描述 |
+| DSH Plugin Market（realguan） | 已收录；下一次每日重建会读到仓库里的 1.3.0，并按 npm 版本核对 |
+| dsh-plugin-catalog / dshfind | 之前只收 npm 包，现在 npm 已发布，下次同步应能命中 |
 
 ## 已经就绪的东西
 
