@@ -14,17 +14,25 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      # Trusted publishing only works when npm has no static credential to use.
+      # setup-node writes a placeholder token into .npmrc, so clear it here.
+      NODE_AUTH_TOKEN: ''
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          registry-url: https://registry.npmjs.org
 
       # Trusted publishing needs a recent npm; the bundled one may be older.
       - run: npm install -g npm@latest
 
+      - name: Drop any static npm credential
+        run: |
+          npm config delete //registry.npmjs.org/:_authToken || true
+          rm -f "$HOME/.npmrc"
+          npm config list
+
       - run: npm --version
-      - run: npm whoami || true
       - run: npm publish --access public
