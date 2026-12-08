@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
 - **Fix: shortcuts work immediately after the hotkey shows the window again.** A
   window hidden with `ShowWindow` keeps Electron's visibility state untouched, so
