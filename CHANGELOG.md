@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: shortcuts work immediately after the hotkey shows the window again.** A
+  window hidden with `ShowWindow` keeps Electron's visibility state untouched, so
+  Electron never re-focuses the page: the window was foreground but the renderer
+  still behaved as blurred, and every shortcut stayed dead until a real mouse click
+  delivered a focus event. The helper now replays the activation messages
+  (`WM_ACTIVATE`, `WM_SETFOCUS`, `WM_NCACTIVATE`) after showing.
+
 ## 1.3.0
 
 - **`Alt+Home` / `Alt+End` jump to the first or last Session of the current

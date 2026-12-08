@@ -60,6 +60,10 @@ namespace DshKeyNav
         private const uint SWP_NOSIZE = 0x0001;
         private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_SHOWWINDOW = 0x0040;
+        private const uint WM_ACTIVATE = 0x0006;
+        private const uint WM_SETFOCUS = 0x0007;
+        private const uint WM_NCACTIVATE = 0x0086;
+        private const int WA_ACTIVE = 1;
         private const uint RDW_INVALIDATE = 0x0001;
         private const uint RDW_ALLCHILDREN = 0x0080;
         private const uint RDW_UPDATENOW = 0x0100;
@@ -113,6 +117,12 @@ namespace DshKeyNav
 
         [DllImport("user32.dll")]
         private static extern bool RedrawWindow(IntPtr hWnd, IntPtr rect, IntPtr region, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        private static extern bool PostMessage(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
 
         [DllImport("user32.dll")]
         private static extern bool SetForegroundWindow(IntPtr hWnd);
@@ -336,6 +346,21 @@ namespace DshKeyNav
         }
 
         /// <summary>
+        /// Tell Chromium the window became active again.
+        ///
+        /// A window hidden with ShowWindow keeps Electron's visibility state untouched,
+        /// so Electron never re-focuses the page: the HWND is foreground but the renderer
+        /// still believes it is blurred, and shortcuts stay dead until a real mouse click
+        /// delivers a focus event. These messages replay what the window would have seen.
+        /// </summary>
+        public static void SyncActivation(IntPtr target)
+        {
+            SendMessage(target, WM_ACTIVATE, (IntPtr)WA_ACTIVE, IntPtr.Zero);
+            SendMessage(target, WM_SETFOCUS, IntPtr.Zero, IntPtr.Zero);
+            PostMessage(target, WM_NCACTIVATE, (IntPtr)1, IntPtr.Zero);
+        }
+
+        /// <summary>
         /// Make the window visible and force Chromium to repaint it.
         ///
         /// A window the app hid itself (close-to-tray) or one the user minimized keeps
@@ -347,6 +372,7 @@ namespace DshKeyNav
         {
             ShowWindow(target, iconic ? SW_RESTORE : SW_SHOW);
             ForceForeground(target);
+            SyncActivation(target);
             SetWindowPos(target, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
             SetWindowPos(target, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
             RedrawWindow(target, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
@@ -402,6 +428,7 @@ namespace DshKeyNav
                 hiddenByUs = false;
                 ShowWindow(target, SW_SHOW);
                 ForceForeground(target);
+                SyncActivation(target);
                 return "shown (fast)";
             }
 
