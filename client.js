@@ -772,27 +772,47 @@ window.__ModuleLoader__.load({
         model: selection.model,
         ...(selection.reasoningEffort === undefined ? {} : { reasoningEffort: selection.reasoningEffort }),
       }
-      let failed = 0
-      await Promise.all(targets.map(async (id) => {
+      const sessions = ctx.get('sessions')
+      // A Session already carrying this exact selection needs no second durable
+      // write. Its projection face only exists while it is retained, so anything
+      // unreadable falls through to the write below.
+      const alreadySelected = (id) => {
         try {
-          if (remoteSession !== undefined && remoteSession !== null && typeof remoteSession.selectModel === 'function') {
-            const result = await remoteSession.selectModel({ sessionId: id, ...payload })
-            if (result !== undefined && result !== null && result.ok === false) {
-              throw result.error ?? new Error('selectModel failed')
-            }
-          } else if (models !== undefined && models !== null) {
-            const result = await models.directoryFor(id).select(payload)
-            if (result !== undefined && result !== null && result.ok === false) {
-              throw result.error ?? new Error('select failed')
-            }
-          } else {
-            failed += 1
-          }
-        } catch (error) {
-          failed += 1
-          console.error('[keynav] applying the selected model to another session failed:', error)
+          const projected = sessions?.binding(id)?.session?.projections?.faceOf('modelSelection')?.getSnapshot()
+          const existing = projected?.next
+          return existing !== undefined && existing !== null
+            && existing.provider === payload.provider
+            && existing.model === payload.model
+            && (payload.reasoningEffort === undefined || existing.reasoningEffort === payload.reasoningEffort)
+        } catch {
+          return false
         }
-      }))
+      }
+      let failed = 0
+      // Batched so a large workspace does not fire every RPC at the Host at once.
+      for (let at = 0; at < targets.length; at += 8) {
+        await Promise.all(targets.slice(at, at + 8).map(async (id) => {
+          if (alreadySelected(id)) return
+          try {
+            if (remoteSession !== undefined && remoteSession !== null && typeof remoteSession.selectModel === 'function') {
+              const result = await remoteSession.selectModel({ sessionId: id, ...payload })
+              if (result !== undefined && result !== null && result.ok === false) {
+                throw result.error ?? new Error('selectModel failed')
+              }
+            } else if (models !== undefined && models !== null) {
+              const result = await models.directoryFor(id).select(payload)
+              if (result !== undefined && result !== null && result.ok === false) {
+                throw result.error ?? new Error('select failed')
+              }
+            } else {
+              failed += 1
+            }
+          } catch (error) {
+            failed += 1
+            console.error('[keynav] applying the selected model to another session failed:', error)
+          }
+        }))
+      }
       return failed
     }
 
