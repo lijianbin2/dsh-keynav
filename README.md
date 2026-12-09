@@ -21,7 +21,7 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | `Alt + ↑` / `Alt + ↓` | unbound by default | Moves through the **sessions of the current workspace** — never across workspaces. One Session per press, wrapping inside that workspace. |
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
-| `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft. |
+| `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft; the pick is then written to every other unarchived Session of the current workspace. |
 | `Alt + Home` | `Alt + Home` | Jumps to the **first** Session of the current workspace's session list. |
 | `Alt + End` | `Alt + End` | Jumps to the **last** Session of that list. |
 | `Ctrl + Alt + D` (Windows, system-wide) | same | Shows or hides the DSH desktop window, even while another application has focus. Registered by the Host half, not by the shortcut catalog. |
@@ -70,6 +70,14 @@ per-Session and resets as soon as the recalled text is edited.
 launcher uses a collapsed synthetic span, so opening the picker, choosing a
 model, or pressing Escape leaves an existing draft untouched. Addressed
 subagent Sessions do not expose Agent-bound model selection and are left alone.
+
+Model selection in DSH is per Session, so a pick made here is then written to
+the rest of the current workspace: every other unarchived Session in its list
+(including the blank New Session slot) receives the same selection through the
+same `session.selectModel` the official selector uses. Sessions in other
+workspaces and addressed subagents are never touched, and a Session that cannot
+accept the write right now (for example while it is running) is skipped with a
+notice instead of failing the whole sync. Cancelling the picker syncs nothing.
 
 `Alt + Home` / `Alt + End` jump to the first or the last Session of that same
 workspace list. DSH's shortcut catalog has no `Home`/`End` physical codes, so the

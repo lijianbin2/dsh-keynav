@@ -8,7 +8,8 @@
  *   Alt+↑  / Alt+↓   move through the session area, one Session per press.
  *   Ctrl+J           put the caret back in the current Session's input box.
  *   ↑ / ↓            recall older/newer sent messages while the composer is empty.
- *   Ctrl+M           open DSH's official model selector without changing the draft.
+ *   Ctrl+M           open DSH's official model selector; the pick is then written
+ *                    to the current workspace's other sessions.
  *
  * The arrow commands declare Desktop defaults only: the shortcut service
  * reserves bare arrow keys for text editing on Web/Linux, so such a default
@@ -48,7 +49,7 @@ window.__ModuleLoader__.load({
     const zh = {
       panel: '键盘导航',
       title: '键盘导航',
-      subtitle: '用方向键在插件区和当前工作区的会话之间移动，按 Ctrl+J 回到输入框；空输入框 ↑/↓ 召回已发送消息，Ctrl+M 选择模型。可改键位都能在「设置 → 通用 → 快捷键」里调整。',
+      subtitle: '用方向键在插件区和当前工作区的会话之间移动，按 Ctrl+J 回到输入框；空输入框 ↑/↓ 召回已发送消息，Ctrl+M 选择模型（对当前工作区全部会话生效）。可改键位都能在「设置 → 通用 → 快捷键」里调整。',
       sectionPanels: '插件区',
       sectionSessions: '会话区 · 当前工作区',
       sectionInput: '输入框',
@@ -70,6 +71,9 @@ window.__ModuleLoader__.load({
       sessionFirst: '第一个会话',
       sessionLast: '最后一个会话',
       firstLastNote: '会话区跳转用 Alt+Home / Alt+End：DSH 的快捷键目录不支持 Home/End，因此这两项是固定的本地按键，不能改绑。',
+      modelAll: '已对当前工作区全部会话生效',
+      modelPartial: '模型已切换到当前会话，其它会话有未切换的',
+      modelHint: 'Ctrl+M 选中模型后，同一选择会写入当前工作区其它未归档会话（含空白新会话），其它工作区和子会话不受影响。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -100,6 +104,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'First session',
       sessionLast: 'Last session',
       firstLastNote: 'Session jumps use Alt+Home / Alt+End. The shortcut catalog cannot express Home/End, so these are fixed local keys and cannot be rebound.',
+      modelAll: 'Applied to all sessions in this workspace',
+      modelPartial: 'Model changed here; some other sessions were not updated',
+      modelHint: 'After you pick with Ctrl+M, the same selection is written to this workspace’s other unarchived sessions (including the blank New Session slot); other workspaces and subagents are untouched.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -130,6 +137,9 @@ window.__ModuleLoader__.load({
       sessionFirst: '最初のセッション',
       sessionLast: '最後のセッション',
       firstLastNote: 'セッション移動は Alt+Home / Alt+End。ショートカット目録は Home/End を扱えないため、固定のローカルキーで変更できません。',
+      modelAll: 'このワークスペースの全セッションに適用しました',
+      modelPartial: '現在のセッションは切り替わりましたが、一部のセッションは切り替わりませんでした',
+      modelHint: 'Ctrl+M で選ぶと、同じ選択がこのワークスペースの他の未アーカイブ セッション（空白の新規セッションを含む）に書き込まれます。他ワークスペースとサブエージェントは影響を受けません。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -160,6 +170,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Primera sesión',
       sessionLast: 'Última sesión',
       firstLastNote: 'Los saltos de sesión usan Alt+Home / Alt+End. El catálogo de atajos no admite Home/End, así que son teclas locales fijas y no se pueden reasignar.',
+      modelAll: 'Aplicado a todas las sesiones de este espacio',
+      modelPartial: 'El modelo cambió en esta sesión; algunas otras sesiones no se actualizaron',
+      modelHint: 'Al elegir con Ctrl+M, la misma selección se escribe en las demás sesiones sin archivar de este espacio (incluida la sesión nueva en blanco); otros espacios y subagentes no se afectan.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -190,6 +203,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Première session',
       sessionLast: 'Dernière session',
       firstLastNote: 'Les sauts de session utilisent Alt+Home / Alt+End. Le catalogue de raccourcis ne gère pas Home/End : ce sont des touches locales fixes, non réassignables.',
+      modelAll: 'Appliqué à toutes les sessions de cet espace',
+      modelPartial: 'Le modèle a changé ici ; certaines autres sessions n’ont pas été mises à jour',
+      modelHint: 'Après un choix avec Ctrl+M, la même sélection est écrite dans les autres sessions non archivées de cet espace (y compris la session vierge) ; les autres espaces et sous-agents ne sont pas concernés.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -220,6 +236,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Erste Sitzung',
       sessionLast: 'Letzte Sitzung',
       firstLastNote: 'Sitzungssprünge nutzen Alt+Home / Alt+End. Der Kürzelkatalog kennt Home/End nicht, daher sind dies feste lokale Tasten ohne Neubelegung.',
+      modelAll: 'Für alle Sitzungen in diesem Arbeitsbereich übernommen',
+      modelPartial: 'Modell hier gewechselt; einige andere Sitzungen wurden nicht aktualisiert',
+      modelHint: 'Nach der Auswahl mit Ctrl+M wird dieselbe Auswahl in die anderen nicht archivierten Sitzungen dieses Arbeitsbereichs geschrieben (einschließlich der leeren neuen Sitzung); andere Arbeitsbereiche und Subagenten bleiben unberührt.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -250,6 +269,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Первая сессия',
       sessionLast: 'Последняя сессия',
       firstLastNote: 'Переходы по сессиям используют Alt+Home / Alt+End. Каталог сочетаний не поддерживает Home/End, поэтому это фиксированные локальные клавиши без переназначения.',
+      modelAll: 'Применено ко всем сессиям этого пространства',
+      modelPartial: 'Модель изменена здесь; некоторые другие сессии не обновились',
+      modelHint: 'После выбора Ctrl+M тот же выбор записывается в другие неархивные сессии этого пространства (включая пустую новую); другие пространства и субагенты не затрагиваются.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -280,6 +302,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Primeira sessão',
       sessionLast: 'Última sessão',
       firstLastNote: 'Os saltos de sessão usam Alt+Home / Alt+End. O catálogo de atalhos não suporta Home/End, por isso são teclas locais fixas e não podem ser reatribuídas.',
+      modelAll: 'Aplicado a todas as sessões deste espaço',
+      modelPartial: 'O modelo mudou aqui; algumas sessões não foram atualizadas',
+      modelHint: 'Depois de escolher com Ctrl+M, a mesma seleção é gravada nas outras sessões não arquivadas deste espaço (incluindo a nova sessão vazia); outros espaços e subagentes não são afetados.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -679,6 +704,98 @@ window.__ModuleLoader__.load({
       return { workspace, id, same: current !== undefined && current.id === id }
     }
 
+    /**
+     * Sessions that receive a model picked with Ctrl+M: the other Sessions of
+     * the current workspace, including its blank New Session slot (which the
+     * navigation sequence hides). Archived rows and subagent children are
+     * excluded, and other workspaces are never touched.
+     * @param ctx - the browser context the plugin runs on.
+     * @param currentId - the Session the picker was opened from.
+     * @returns target Session ids, the current Session excluded.
+     */
+    function modelTargets(ctx, currentId) {
+      const sessions = ctx.get('sessions')
+      if (sessions === undefined) return []
+      const targets = new Set(workspaceSequence(ctx, currentId) ?? [])
+      try {
+        const workspaces = ctx.get('workspaces')
+        const listed = workspaces === undefined ? undefined : workspaces.list.getSnapshot()
+        const items = listed === undefined || listed === null || listed.items === undefined ? [] : listed.items
+        const archived = new Set(listed === undefined || listed === null || listed.archivedSessionIds === undefined
+          ? []
+          : listed.archivedSessionIds)
+        const snapshot = sessions.list.getSnapshot()
+        const byId = snapshot === undefined || snapshot === null || snapshot.byId === undefined ? {} : snapshot.byId
+        const owner = items.find(item => item.sessionIds !== undefined && item.sessionIds.includes(currentId))
+        if (owner !== undefined) {
+          for (const id of owner.sessionIds) {
+            const row = byId[id]
+            if (row !== undefined && row !== null && row.blank === true && row.origin !== 'subagent' && !archived.has(id)) {
+              targets.add(id)
+            }
+          }
+        }
+      } catch (error) {
+        console.error('[keynav] reading workspace blanks for model sync failed:', error)
+      }
+      targets.delete(currentId)
+      return [...targets].filter(id => sessions.subagentAddress(id) === undefined)
+    }
+
+    /**
+     * Write one picked selection to the other Sessions of the workspace through
+     * the same Host RPC the official selector uses (`session.selectModel`), so
+     * every Session stores its own durable selection. A Session that refuses
+     * the write (running, held by a writer) is counted and skipped; the current
+     * Session has already succeeded by the time this runs.
+     * @param ctx - the browser context the plugin runs on.
+     * @param selection - provider/model/reasoningEffort picked for the current Session.
+     * @param targets - the other Session ids in the workspace.
+     * @returns how many targets could not be updated.
+     */
+    async function propagateModel(ctx, selection, targets) {
+      if (selection === undefined || selection === null || targets.length === 0) return 0
+      let remoteSession
+      let models
+      try {
+        remoteSession = ctx.get('remote.session') ?? ctx.get('remote')?.session
+      } catch (error) {
+        console.error('[keynav] model wire face unavailable:', error)
+      }
+      try {
+        models = ctx.get('modelDirectories')
+      } catch (error) {
+        console.error('[keynav] model directories unavailable:', error)
+      }
+      const payload = {
+        provider: selection.provider,
+        model: selection.model,
+        ...(selection.reasoningEffort === undefined ? {} : { reasoningEffort: selection.reasoningEffort }),
+      }
+      let failed = 0
+      await Promise.all(targets.map(async (id) => {
+        try {
+          if (remoteSession !== undefined && remoteSession !== null && typeof remoteSession.selectModel === 'function') {
+            const result = await remoteSession.selectModel({ sessionId: id, ...payload })
+            if (result !== undefined && result !== null && result.ok === false) {
+              throw result.error ?? new Error('selectModel failed')
+            }
+          } else if (models !== undefined && models !== null) {
+            const result = await models.directoryFor(id).select(payload)
+            if (result !== undefined && result !== null && result.ok === false) {
+              throw result.error ?? new Error('select failed')
+            }
+          } else {
+            failed += 1
+          }
+        } catch (error) {
+          failed += 1
+          console.error('[keynav] applying the selected model to another session failed:', error)
+        }
+      }))
+      return failed
+    }
+
     function planModel(ctx) {
       const current = currentSession(ctx)
       if (current === undefined) return undefined
@@ -688,7 +805,8 @@ window.__ModuleLoader__.load({
       const scope = sessions === undefined ? undefined : sessions.scope(current.id)
       if (scope === undefined) return undefined
       if (sessions.subagentAddress(current.id) !== undefined) return undefined
-      return { input, layout: ctx.get('layout'), scope, sessionId: current.id }
+      const targets = modelTargets(ctx, current.id)
+      return { input, layout: ctx.get('layout'), scope, sessionId: current.id, targets }
     }
 
     /**
@@ -738,6 +856,66 @@ window.__ModuleLoader__.load({
           return
         }
         if (controller.menu.getSnapshot().open) controller.dismiss()
+        // Watch the current Session’s shared directory: a pick in the popup
+        // lands there first (pending, then settled), which is the signal to write
+        // the same selection to the workspace’s other Sessions.
+        let directory
+        try {
+          directory = ctx.get('modelDirectories')?.directoryFor(plan.sessionId)
+        } catch (error) {
+          console.error('[keynav] model directory unavailable:', error)
+        }
+        if (directory !== undefined && directory !== null && plan.targets.length > 0) {
+          let sawPending = false
+          let stopped = false
+          let settleTimer = undefined
+          let watchTimer = undefined
+          const stopWatching = () => {
+            if (stopped) return
+            stopped = true
+            offDirectory()
+            if (settleTimer !== undefined) clearTimeout(settleTimer)
+            if (watchTimer !== undefined) clearTimeout(watchTimer)
+            cleanups.delete(stopWatching)
+          }
+          let offDirectory = () => {}
+          offDirectory = directory.store.subscribe(() => {
+            if (cancelled) {
+              stopWatching()
+              return
+            }
+            const snapshot = directory.store.getSnapshot()
+            if (snapshot.pending) {
+              sawPending = true
+              if (settleTimer !== undefined) {
+                clearTimeout(settleTimer)
+                settleTimer = undefined
+              }
+              return
+            }
+            if (!sawPending) return
+            if (snapshot.status === 'error') {
+              stopWatching()
+              return
+            }
+            if (settleTimer !== undefined) clearTimeout(settleTimer)
+            // The durable projection can lag the settled store briefly; firing
+            // late and re-reading the snapshot avoids propagating the old model.
+            settleTimer = setTimeout(async () => {
+              stopWatching()
+              const settled = directory.store.getSnapshot()
+              if (settled.pending || settled.status === 'error' || !settled.current) return
+              const failures = await propagateModel(ctx, settled.current, plan.targets)
+              try {
+                plan.input.notify(failures > 0 ? 'error' : 'info', t(failures > 0 ? 'modelPartial' : 'modelAll'))
+              } catch (error) {
+                console.error('[keynav] model sync notice failed:', error)
+              }
+            }, 1000)
+          })
+          watchTimer = setTimeout(stopWatching, 180000)
+          cleanups.add(stopWatching)
+        }
         const state = plan.input.state.getSnapshot()
         const end = state.draft.length
         controller.toggleSource('command', {
@@ -1003,7 +1181,8 @@ window.__ModuleLoader__.load({
               h('p', { className: 'kn-note' }, t('historyHint'))),
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionModel')),
-              row(MODEL_SELECT, 'modelSelect')),
+              row(MODEL_SELECT, 'modelSelect'),
+              h('p', { className: 'kn-note' }, t('modelHint'))),
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionGlobal')),
               globalRow,
