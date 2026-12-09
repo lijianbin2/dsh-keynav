@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2
 
 - **A model picked with `Ctrl+M` now applies to the whole current workspace.**
   DSH stores model selection per Session, so the plugin watches the current
@@ -10,6 +10,8 @@
   `session.selectModel` RPC. Other workspaces and subagent Sessions are
   untouched; a Session that cannot accept the write right now is skipped and
   reported instead of failing the sync, and cancelling the picker syncs nothing.
+  Sessions already carrying the picked selection are skipped, and writes go out
+  in batches of eight.
 
 ## 1.3.1
 
