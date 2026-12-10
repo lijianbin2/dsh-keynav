@@ -1618,16 +1618,16 @@ window.__ModuleLoader__.load({
             run()
           }
         }
-        schedulePaint(3)
+        schedulePaint(1)
         // The host can re-render rows a beat after the jump (fold policy,
-        // late layout), detaching the painted range. Repaint again after
-        // that settles; the token keeps stale paints out.
-        setTimeout(() => schedulePaint(1), 350)
-        setTimeout(() => schedulePaint(1), 900)
+        // late layout), detaching the painted range. Repaint once more
+        // after that settles (no further scrolling); the token keeps
+        // stale paints out.
+        setTimeout(() => schedulePaint(0), 350)
         // Keep the highlight alive while the bar stays open: the host can
         // re-render rows seconds after the jump, detaching the painted
-        // range. Every 400ms, cheaply check whether the painted selection
-        // is still attached; only repaint when it is not.
+        // mark. Every second, cheaply check whether it is still attached;
+        // only repaint when it is not (no scrolling from the watchdog).
         if (findRepaintTimer !== undefined) clearInterval(findRepaintTimer)
         const repaintId = setInterval(() => {
           if (token !== findPaintToken || !findBarState.snapshot.open) {
@@ -1638,7 +1638,7 @@ window.__ModuleLoader__.load({
           let alive = false
           try {
             if (findMark !== undefined && findMark !== null) {
-              alive = findMark.isConnected && findMark.getClientRects().length > 0
+              alive = findMark.isConnected
             } else {
               alive = findSelection !== undefined && findSelection !== null
                 && findSelection.rangeCount > 0
@@ -1648,7 +1648,7 @@ window.__ModuleLoader__.load({
             alive = false
           }
           if (!alive) paint(0)
-        }, 400)
+        }, 1000)
         findRepaintTimer = repaintId
       }
 
