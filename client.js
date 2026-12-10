@@ -1480,7 +1480,7 @@ window.__ModuleLoader__.load({
         // registry). The index and counter stay owned by go(); paint
         // never re-derives them, so it cannot snap the cycle back.
         const token = ++findPaintToken
-        const paint = (retried) => {
+        const paint = (attemptsLeft) => {
           if (token !== findPaintToken) return
           unwrapFindMark()
           const fresh = collectDomHits(query).filter(candidate => isHitVisible(candidate.node.parentElement))
@@ -1513,13 +1513,19 @@ window.__ModuleLoader__.load({
               bestRect = rect
             }
           }
-          if (!retried && bestDistance > 120 && bestRect !== undefined) {
-            // Off-centre after the jump (parent-block centring or host
-            // anchoring): correct once by the exact residual delta from
-            // the fresh rect, then repaint next frame.
-            host.scrollTop += (bestRect.top - hRect.top) - host.clientHeight / 2 + bestRect.height / 2
-            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => paint(true))
-            else paint(true)
+          if (attemptsLeft > 0 && bestDistance > 120) {
+            // Off-centre after the jump (parent-block centring, host
+            // fold/anchor settling): re-scroll natively to the fresh hit
+            // and retry — layout keeps changing for a few frames while
+            // folded groups unfold around the target.
+            const bestElement = best.node.parentElement
+            if (bestElement !== null && bestElement !== undefined && typeof bestElement.scrollIntoView === 'function') {
+              bestElement.scrollIntoView({ block: 'center' })
+            } else if (bestRect !== undefined) {
+              host.scrollTop += (bestRect.top - hRect.top) - host.clientHeight / 2 + bestRect.height / 2
+            }
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => paint(attemptsLeft - 1))
+            else paint(attemptsLeft - 1)
             return
           }
           try {
@@ -1592,10 +1598,10 @@ window.__ModuleLoader__.load({
             // The suffix is diagnostic only.
           }
         }
-        const schedulePaint = (retried) => {
+        const schedulePaint = (attemptsLeft) => {
           const run = () => {
             try {
-              paint(retried)
+              paint(attemptsLeft)
             } catch (error) {
               console.error('[keynav] find paint failed:', error)
               try {
@@ -1612,12 +1618,12 @@ window.__ModuleLoader__.load({
             run()
           }
         }
-        schedulePaint(false)
+        schedulePaint(3)
         // The host can re-render rows a beat after the jump (fold policy,
         // late layout), detaching the painted range. Repaint again after
         // that settles; the token keeps stale paints out.
-        setTimeout(() => schedulePaint(true), 350)
-        setTimeout(() => schedulePaint(true), 900)
+        setTimeout(() => schedulePaint(1), 350)
+        setTimeout(() => schedulePaint(1), 900)
         // Keep the highlight alive while the bar stays open: the host can
         // re-render rows seconds after the jump, detaching the painted
         // range. Every 400ms, cheaply check whether the painted selection
@@ -1641,7 +1647,7 @@ window.__ModuleLoader__.load({
           } catch {
             alive = false
           }
-          if (!alive) paint(true)
+          if (!alive) paint(0)
         }, 400)
         findRepaintTimer = repaintId
       }
