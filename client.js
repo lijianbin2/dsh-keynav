@@ -49,6 +49,8 @@ window.__ModuleLoader__.load({
     let findFocusHandled = -1
     let findCaret = [0, 0]
     let findHighlighted = false
+    let findSelection
+    let findPaintToken = 0
     let findInputFocus
     let findHitIndex = -1
     let findHitQuery = ''
@@ -1398,30 +1400,87 @@ window.__ModuleLoader__.load({
         const targetRect = rangeRects.length > 0
           ? rangeRects[0]
           : (element !== null && element !== undefined ? element.getBoundingClientRect() : undefined)
-        // Scroll the conversation's own scrollport directly: scrollIntoView
-        // can be swallowed by nested/virtualized containers in this host.
-        const scroller = document.querySelector('[data-conversation-scroll]')
-        if (scroller !== null && targetRect !== undefined) {
+        // The actual scrollable ancestor in the composed tree (the chat
+        // scrollport may be an enclosing [data-conversation-scroll], the
+        // inner list, or a shadow host's container).
+        const findScroller = (start) => {
+          let node = start
+          while (node !== null && node !== undefined) {
+            if (node.nodeType === 1) {
+              const style = window.getComputedStyle(node)
+              if ((style.overflowY === 'auto' || style.overflowY === 'scroll' || style.overflowY === 'overlay')
+                && node.scrollHeight > node.clientHeight + 1) return node
+            }
+            node = node.parentElement ?? node.getRootNode()?.host ?? null
+          }
+          return document.querySelector('[data-conversation-scroll]')
+        }
+        const scroller = element !== null && element !== undefined ? findScroller(element) : null
+        if (scroller !== null && scroller !== undefined && targetRect !== undefined) {
           const sRect = scroller.getBoundingClientRect()
           scroller.scrollTop += (targetRect.top - sRect.top) - scroller.clientHeight / 2 + targetRect.height / 2
         } else if (element !== null && element !== undefined && typeof element.scrollIntoView === 'function') {
           element.scrollIntoView({ block: 'center' })
         }
-        if (range !== undefined) {
+        // Paint after the scroll settles: the jump can make the host
+        // re-render rows, detaching the pre-scroll range. Re-locate the hit
+        // nearest the viewport centre on the fresh DOM and paint that range
+        // through its own tree's selection (shadow ranges do not paint
+        // through the document selection or document highlight registry).
+        const token = ++findPaintToken
+        const paint = () => {
+          if (token !== findPaintToken) return
+          const fresh = collectDomHits(query).filter(candidate => {
+            const candidateElement = candidate.node.parentElement
+            return candidateElement !== null && candidateElement !== undefined && candidateElement.getClientRects().length > 0
+          })
+          if (fresh.length === 0) return
+          const host = scroller ?? document.documentElement
+          const hRect = host.getBoundingClientRect()
+          const centre = hRect.top + hRect.height / 2
+          let best = fresh[0]
+          let bestIndex = 0
+          let bestDistance = Infinity
+          fresh.forEach((candidate, index) => {
+            const rect = candidate.node.parentElement?.getBoundingClientRect()
+            if (rect === undefined) return
+            const distance = Math.abs((rect.top + rect.height / 2) - centre)
+            if (distance < bestDistance) {
+              bestDistance = distance
+              best = candidate
+              bestIndex = index
+            }
+          })
+          findHitIndex = bestIndex
+          setFindStatus(String(bestIndex + 1) + '/' + String(fresh.length))
           try {
-            // CSS Custom Highlight paints regardless of focus/selection state
-            // (and inside shadow trees), where a document Selection may not show.
-            if (typeof window.Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights) {
-              CSS.highlights.set('keynav-find', new window.Highlight(range))
+            const freshRange = document.createRange()
+            freshRange.setStart(best.node, best.at)
+            freshRange.setEnd(best.node, best.at + query.length)
+            const root = best.node.getRootNode()
+            if (root !== document && root !== null && root !== undefined && typeof root.getSelection === 'function') {
+              const shadowSelection = root.getSelection()
+              shadowSelection?.removeAllRanges()
+              shadowSelection?.addRange(freshRange)
+              findSelection = shadowSelection
             } else {
+              if (typeof window.Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights) {
+                CSS.highlights.set('keynav-find', new window.Highlight(freshRange))
+              }
               const selection = window.getSelection()
               selection?.removeAllRanges()
-              selection?.addRange(range)
+              selection?.addRange(freshRange)
+              findSelection = selection
             }
             findHighlighted = true
           } catch (error) {
             console.error('[keynav] highlighting the search hit failed:', error)
           }
+        }
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => requestAnimationFrame(paint))
+        } else {
+          paint()
         }
       }
 
@@ -1429,6 +1488,12 @@ window.__ModuleLoader__.load({
         setFindBarOpen(false)
         if (findHighlighted) {
           findHighlighted = false
+          try {
+            findSelection?.removeAllRanges()
+          } catch {
+            // Nothing to clear; closing still proceeds.
+          }
+          findSelection = undefined
           try {
             CSS.highlights?.delete('keynav-find')
           } catch {
