@@ -1310,7 +1310,12 @@ window.__ModuleLoader__.load({
     function collectDomHits(query) {
       const needle = query.toLowerCase()
       if (needle === '' || typeof document === 'undefined') return []
-      const scroller = document.querySelector('[data-conversation-scroll]') ?? document.body
+      // The conversation column itself ([data-chat-flow]): never the whole
+      // body, or the sidebar, status bar and this find bar's own counter
+      // become phantom hits that steal the jump.
+      const scroller = document.querySelector('[data-chat-flow]')
+        ?? document.querySelector('[data-conversation-scroll]')
+        ?? document.body
       const hits = []
       // Composed-tree order: a shadow host's shadow content is walked at the
       // host's own position, so hit 1 is the first match in reading order.
@@ -1321,6 +1326,7 @@ window.__ModuleLoader__.load({
             const at = child.nodeValue.toLowerCase().indexOf(needle)
             if (at >= 0) hits.push({ node: child, at })
           } else if (child.nodeType === 1) {
+            if (child.classList && child.classList.contains('kn-find')) continue
             if (child.shadowRoot) walk(child.shadowRoot)
             walk(child)
           }
