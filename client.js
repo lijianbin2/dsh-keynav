@@ -1421,11 +1421,16 @@ window.__ModuleLoader__.load({
           return found ?? owned
         }
         const scroller = element !== null && element !== undefined ? findScroller(element) : null
-        if (scroller !== null && scroller !== undefined && targetRect !== undefined) {
+        // Native scrolling first: it scrolls every scrollable ancestor in
+        // the composed tree (nested scrollers, shadow hosts) the way the
+        // browser itself would, which manual scrollTop math on a guessed
+        // container kept missing. The paint phase below re-centres on the
+        // exact matched text if the parent block landed off-centre.
+        if (element !== null && element !== undefined && typeof element.scrollIntoView === 'function') {
+          element.scrollIntoView({ block: 'center' })
+        } else if (scroller !== null && scroller !== undefined && targetRect !== undefined) {
           const sRect = scroller.getBoundingClientRect()
           scroller.scrollTop += (targetRect.top - sRect.top) - scroller.clientHeight / 2 + targetRect.height / 2
-        } else if (element !== null && element !== undefined && typeof element.scrollIntoView === 'function') {
-          element.scrollIntoView({ block: 'center' })
         }
         // Paint after the scroll settles: the jump can make the host
         // fold/unfold rows, detaching the pre-scroll range and changing
@@ -1467,15 +1472,11 @@ window.__ModuleLoader__.load({
               bestRect = rect
             }
           }
-          if (!retried && bestDistance > hRect.height / 2) {
-            // Still off-screen (host anchoring fought the first scroll):
-            // correct once with native scrolling, then repaint next frame.
-            const bestElement = best.node.parentElement
-            if (bestElement !== null && bestElement !== undefined && typeof bestElement.scrollIntoView === 'function') {
-              bestElement.scrollIntoView({ block: 'center' })
-            } else if (bestRect !== undefined) {
-              host.scrollTop += (bestRect.top - hRect.top) - host.clientHeight / 2 + bestRect.height / 2
-            }
+          if (!retried && bestDistance > 120 && bestRect !== undefined) {
+            // Off-centre after the jump (parent-block centring or host
+            // anchoring): correct once by the exact residual delta from
+            // the fresh rect, then repaint next frame.
+            host.scrollTop += (bestRect.top - hRect.top) - host.clientHeight / 2 + bestRect.height / 2
             if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => paint(true))
             else paint(true)
             return
@@ -1485,21 +1486,36 @@ window.__ModuleLoader__.load({
             freshRange.setStart(best.node, best.at)
             freshRange.setEnd(best.node, best.at + query.length)
             const root = best.node.getRootNode()
+            // Each painting route in its own try: one unsupported tree
+            // must not abort the others.
             if (root !== document && root !== null && root !== undefined && typeof root.getSelection === 'function') {
-              const shadowSelection = root.getSelection()
-              shadowSelection?.removeAllRanges()
-              shadowSelection?.addRange(freshRange)
-              findSelection = shadowSelection
-            } else {
+              try {
+                const shadowSelection = root.getSelection()
+                shadowSelection?.removeAllRanges()
+                shadowSelection?.addRange(freshRange)
+                findSelection = shadowSelection
+                findHighlighted = true
+              } catch (error) {
+                console.error('[keynav] shadow highlighting failed:', error)
+              }
+            }
+            try {
               if (typeof window.Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights) {
                 CSS.highlights.set('keynav-find', new window.Highlight(freshRange))
+                findHighlighted = true
               }
+            } catch (error) {
+              console.error('[keynav] CSS highlighting failed:', error)
+            }
+            try {
               const selection = window.getSelection()
               selection?.removeAllRanges()
               selection?.addRange(freshRange)
               findSelection = selection
+              findHighlighted = true
+            } catch (error) {
+              console.error('[keynav] selection highlighting failed:', error)
             }
-            findHighlighted = true
           } catch (error) {
             console.error('[keynav] highlighting the search hit failed:', error)
           }
@@ -1513,9 +1529,10 @@ window.__ModuleLoader__.load({
         }
         schedulePaint(false)
         // The host can re-render rows a beat after the jump (fold policy,
-        // late layout), detaching the painted range. Repaint once more
-        // after that settles; the token keeps stale paints out.
+        // late layout), detaching the painted range. Repaint again after
+        // that settles; the token keeps stale paints out.
         setTimeout(() => schedulePaint(true), 350)
+        setTimeout(() => schedulePaint(true), 900)
       }
 
       const close = () => {
