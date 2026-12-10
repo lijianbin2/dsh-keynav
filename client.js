@@ -56,6 +56,7 @@ window.__ModuleLoader__.load({
     let findInputFocus
     let findHitIndex = -1
     let findHitQuery = ''
+    let findRootKind = ''
     function subscribeFindBar(listener) {
       findBarState.listeners.add(listener)
       return () => { findBarState.listeners.delete(listener) }
@@ -1313,9 +1314,10 @@ window.__ModuleLoader__.load({
       // The conversation column itself ([data-chat-flow]): never the whole
       // body, or the sidebar, status bar and this find bar's own counter
       // become phantom hits that steal the jump.
-      const scroller = document.querySelector('[data-chat-flow]')
-        ?? document.querySelector('[data-conversation-scroll]')
-        ?? document.body
+      const flowRoot = document.querySelector('[data-chat-flow]')
+      const scrollRoot = flowRoot === null ? document.querySelector('[data-conversation-scroll]') : null
+      const scroller = flowRoot ?? scrollRoot ?? document.body
+      findRootKind = flowRoot !== null ? 'flow' : (scrollRoot !== null ? 'scr' : 'body')
       const hits = []
       // Composed-tree order: a shadow host's shadow content is walked at the
       // host's own position, so hit 1 is the first match in reading order.
@@ -1492,7 +1494,7 @@ window.__ModuleLoader__.load({
           const fresh = collectDomHits(query).filter(candidate => isHitVisible(candidate.node.parentElement))
           if (fresh.length === 0) {
             const base = findBarState.snapshot.status.split(' ·')[0]
-            setFindStatus(base + ' ·empty')
+            setFindStatus(base + ' ·empty ' + findRootKind)
             return
           }
           const host = scroller ?? document.documentElement
@@ -1599,7 +1601,7 @@ window.__ModuleLoader__.load({
           }
           try {
             const base = findBarState.snapshot.status.split(' ·')[0]
-            setFindStatus(base + ' ·' + route)
+            setFindStatus(base + ' ·' + route + ' ' + findRootKind + ' d' + String(Math.round(bestDistance)))
           } catch {
             // The suffix is diagnostic only.
           }
