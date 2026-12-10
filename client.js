@@ -1484,7 +1484,11 @@ window.__ModuleLoader__.load({
           if (token !== findPaintToken) return
           unwrapFindMark()
           const fresh = collectDomHits(query).filter(candidate => isHitVisible(candidate.node.parentElement))
-          if (fresh.length === 0) return
+          if (fresh.length === 0) {
+            const base = findBarState.snapshot.status.split(' ·')[0]
+            setFindStatus(base + ' ·empty')
+            return
+          }
           const host = scroller ?? document.documentElement
           const hRect = host.getBoundingClientRect()
           const centre = hRect.top + hRect.height / 2
@@ -1571,12 +1575,41 @@ window.__ModuleLoader__.load({
           } catch (error) {
             console.error('[keynav] highlighting the search hit failed:', error)
           }
+          // Temporary diagnostic: report which paint route actually stuck,
+          // appended to the counter (e.g. "3/50 ·mark").
+          let route = 'none'
+          try {
+            if (findMark !== undefined && findMark !== null && findMark.isConnected) route = 'mark'
+            else if (typeof CSS !== 'undefined' && CSS.highlights && CSS.highlights.has('keynav-find')) route = 'css'
+            else if (findSelection !== undefined && findSelection !== null && findSelection.rangeCount > 0) route = 'sel'
+          } catch {
+            route = 'none'
+          }
+          try {
+            const base = findBarState.snapshot.status.split(' ·')[0]
+            setFindStatus(base + ' ·' + route)
+          } catch {
+            // The suffix is diagnostic only.
+          }
         }
         const schedulePaint = (retried) => {
+          const run = () => {
+            try {
+              paint(retried)
+            } catch (error) {
+              console.error('[keynav] find paint failed:', error)
+              try {
+                const base = findBarState.snapshot.status.split(' ·')[0]
+                setFindStatus(base + ' ·err')
+              } catch {
+                // The suffix is diagnostic only.
+              }
+            }
+          }
           if (typeof requestAnimationFrame === 'function') {
-            requestAnimationFrame(() => requestAnimationFrame(() => paint(retried)))
+            requestAnimationFrame(() => requestAnimationFrame(run))
           } else {
-            paint(retried)
+            run()
           }
         }
         schedulePaint(false)
