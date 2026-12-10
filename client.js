@@ -49,6 +49,7 @@ window.__ModuleLoader__.load({
     let findFocusHandled = -1
     let findCaret = [0, 0]
     let findHighlighted = false
+    let findMark
     let findSelection
     let findPaintToken = 0
     let findRepaintTimer
@@ -1261,6 +1262,22 @@ window.__ModuleLoader__.load({
     ].join('')
 
 
+    /** Remove the <mark> wrapped around the current hit, restoring plain text nodes. */
+    function unwrapFindMark() {
+      const mark = findMark
+      findMark = undefined
+      if (mark === undefined || mark === null) return
+      try {
+        const parent = mark.parentNode
+        if (parent === null) return
+        while (mark.firstChild !== null) parent.insertBefore(mark.firstChild, mark)
+        parent.removeChild(mark)
+        parent.normalize()
+      } catch (error) {
+        console.error('[keynav] clearing the search mark failed:', error)
+      }
+    }
+
     /**
      * Collect text-node hits for a phrase inside the conversation scrollport,
      * descending into shadow roots. This searches exactly what is rendered,
@@ -1366,6 +1383,8 @@ window.__ModuleLoader__.load({
           setFindStatus('')
           return
         }
+        unwrapFindMark()
+        findHighlighted = false
         if (findHitQuery !== query) {
           findHitQuery = query
           findHitIndex = -1
@@ -1444,6 +1463,7 @@ window.__ModuleLoader__.load({
         const token = ++findPaintToken
         const paint = (retried) => {
           if (token !== findPaintToken) return
+          unwrapFindMark()
           const fresh = collectDomHits(query).filter(candidate => {
             const candidateElement = candidate.node.parentElement
             return candidateElement !== null && candidateElement !== undefined && candidateElement.getClientRects().length > 0
@@ -1486,6 +1506,21 @@ window.__ModuleLoader__.load({
             const freshRange = document.createRange()
             freshRange.setStart(best.node, best.at)
             freshRange.setEnd(best.node, best.at + query.length)
+            // Primary paint: wrap the matched text in a <mark>. An element
+            // in the tree stays visible regardless of focus, host selection
+            // handling, or which tree the text lives in — unlike Selection
+            // and CSS highlights, which kept vanishing here. The other
+            // routes below remain as independent fallbacks.
+            try {
+              const mark = document.createElement('mark')
+              mark.className = 'keynav-find-hit'
+              mark.style.cssText = 'background:#ffd54d;color:#1a1a1a;border-radius:2px;'
+              freshRange.surroundContents(mark)
+              findMark = mark
+              findHighlighted = true
+            } catch (error) {
+              console.error('[keynav] marking the search hit failed:', error)
+            }
             const root = best.node.getRootNode()
             // Each painting route in its own try: one unsupported tree
             // must not abort the others.
@@ -1547,9 +1582,13 @@ window.__ModuleLoader__.load({
           }
           let alive = false
           try {
-            alive = findSelection !== undefined && findSelection !== null
-              && findSelection.rangeCount > 0
-              && findSelection.getRangeAt(0).startContainer.isConnected
+            if (findMark !== undefined && findMark !== null) {
+              alive = findMark.isConnected && findMark.getClientRects().length > 0
+            } else {
+              alive = findSelection !== undefined && findSelection !== null
+                && findSelection.rangeCount > 0
+                && findSelection.getRangeAt(0).startContainer.isConnected
+            }
           } catch {
             alive = false
           }
@@ -1565,6 +1604,7 @@ window.__ModuleLoader__.load({
           findRepaintTimer = undefined
         }
         setFindBarOpen(false)
+        unwrapFindMark()
         if (findHighlighted) {
           findHighlighted = false
           try {
@@ -1602,6 +1642,8 @@ window.__ModuleLoader__.load({
             setFindQuery(text)
             findHitQuery = ''
             findHitIndex = -1
+            unwrapFindMark()
+            findHighlighted = false
             findPaintToken += 1
             setFindStatus('')
           },
