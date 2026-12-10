@@ -1495,12 +1495,17 @@ window.__ModuleLoader__.load({
           }, 1000)
           findRepaintTimer = repaintId
         }
-        // The conversation's own scrollport: the documented enclosing
-        // [data-conversation-scroll] when it actually scrolls, otherwise the
-        // outermost tall scrollable ancestor in the composed tree. Inner
-        // group/code scroll containers must not win — scrolling only those
-        // leaves the main list where it is.
+        // The conversation's own scrollport, resolved exactly like the
+        // host viewport does: the enclosing [data-conversation-scroll]
+        // when present, otherwise the column's parent list element.
+        // Guessing by overflow heuristically kept picking wrappers that
+        // do not actually scroll the conversation.
         const findScroller = (start) => {
+          const column = document.querySelector('[data-chat-flow]')
+          const hostScroller = column === null ? null
+            : (column.closest('[data-conversation-scroll]') ?? column.parentElement)
+          if (hostScroller !== null && hostScroller !== undefined
+            && hostScroller.scrollHeight > hostScroller.clientHeight + 1) return hostScroller
           const owned = document.querySelector('[data-conversation-scroll]')
           if (owned !== null && owned.scrollHeight > owned.clientHeight + 1) return owned
           let found = null
@@ -1513,7 +1518,7 @@ window.__ModuleLoader__.load({
             }
             node = node.parentElement ?? node.getRootNode()?.host ?? null
           }
-          return found ?? owned
+          return found ?? hostScroller ?? owned
         }
         // Release the host's paging preservation before jumping: once a
         // jump near the top starts history paging, the viewport owner
@@ -1575,7 +1580,7 @@ window.__ModuleLoader__.load({
                   }
                 } catch { /* the native selection alone still shows the hit */ }
                 findHighlighted = true
-                setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length) + ' ·native')
+                setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length) + ' ·native ' + findRootKind)
               }
             } catch (error) {
               console.error('[keynav] recording the native find selection failed:', error)
