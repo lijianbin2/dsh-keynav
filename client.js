@@ -51,6 +51,7 @@ window.__ModuleLoader__.load({
     let findHighlighted = false
     let findSelection
     let findPaintToken = 0
+    let findRepaintTimer
     let findInputFocus
     let findHitIndex = -1
     let findHitQuery = ''
@@ -1533,10 +1534,36 @@ window.__ModuleLoader__.load({
         // that settles; the token keeps stale paints out.
         setTimeout(() => schedulePaint(true), 350)
         setTimeout(() => schedulePaint(true), 900)
+        // Keep the highlight alive while the bar stays open: the host can
+        // re-render rows seconds after the jump, detaching the painted
+        // range. Every 400ms, cheaply check whether the painted selection
+        // is still attached; only repaint when it is not.
+        if (findRepaintTimer !== undefined) clearInterval(findRepaintTimer)
+        const repaintId = setInterval(() => {
+          if (token !== findPaintToken || !findBarState.snapshot.open) {
+            clearInterval(repaintId)
+            if (findRepaintTimer === repaintId) findRepaintTimer = undefined
+            return
+          }
+          let alive = false
+          try {
+            alive = findSelection !== undefined && findSelection !== null
+              && findSelection.rangeCount > 0
+              && findSelection.getRangeAt(0).startContainer.isConnected
+          } catch {
+            alive = false
+          }
+          if (!alive) paint(true)
+        }, 400)
+        findRepaintTimer = repaintId
       }
 
       const close = () => {
         findPaintToken += 1
+        if (findRepaintTimer !== undefined) {
+          clearInterval(findRepaintTimer)
+          findRepaintTimer = undefined
+        }
         setFindBarOpen(false)
         if (findHighlighted) {
           findHighlighted = false
