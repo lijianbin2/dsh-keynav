@@ -1450,9 +1450,50 @@ window.__ModuleLoader__.load({
             } catch {
               alive = false
             }
-            if (!alive) paint(0)
+            if (!alive) {
+              paint(0)
+            } else {
+              // Selection survived but the host may have scrolled it away
+              // (anchoring/follow): pull it back to centre without repainting.
+              try {
+                const sel = findSelection
+                if (sel !== null && sel !== undefined && sel.rangeCount > 0) {
+                  const rect = sel.getRangeAt(0).getClientRects()[0]
+                  const host = findScroller(sel.getRangeAt(0).startContainer.parentElement) ?? document.documentElement
+                  if (rect !== undefined) {
+                    const hRect = host.getBoundingClientRect()
+                    const centre = hRect.top + hRect.height / 2
+                    if (Math.abs((rect.top + rect.height / 2) - centre) > hRect.height / 2) {
+                      host.scrollTop += (rect.top - hRect.top) - host.clientHeight / 2 + rect.height / 2
+                    }
+                  }
+                }
+              } catch {
+                // Correction is best-effort.
+              }
+            }
           }, 1000)
           findRepaintTimer = repaintId
+        }
+        // The conversation's own scrollport: the documented enclosing
+        // [data-conversation-scroll] when it actually scrolls, otherwise the
+        // outermost tall scrollable ancestor in the composed tree. Inner
+        // group/code scroll containers must not win — scrolling only those
+        // leaves the main list where it is.
+        const findScroller = (start) => {
+          const owned = document.querySelector('[data-conversation-scroll]')
+          if (owned !== null && owned.scrollHeight > owned.clientHeight + 1) return owned
+          let found = null
+          let node = start
+          while (node !== null && node !== undefined) {
+            if (node.nodeType === 1) {
+              const style = window.getComputedStyle(node)
+              if ((style.overflowY === 'auto' || style.overflowY === 'scroll' || style.overflowY === 'overlay')
+                && node.scrollHeight > node.clientHeight + 1 && node.clientHeight >= 200) found = node
+            }
+            node = node.parentElement ?? node.getRootNode()?.host ?? null
+          }
+          return found ?? owned
         }
         // Native find first: the browser scrolls to and selects the next
         // match itself, which host anchoring/folding cannot fight the way
@@ -1462,8 +1503,9 @@ window.__ModuleLoader__.load({
         // land there — never on the sidebar, status bar, or this bar.
         if (typeof window.find === 'function') {
           let found = false
+          let intended
           try {
-            const intended = hits[findHitIndex]
+            intended = hits[findHitIndex]
             const anchorRange = document.createRange()
             if (backward) {
               anchorRange.setStart(intended.node, intended.at + query.length)
@@ -1506,6 +1548,28 @@ window.__ModuleLoader__.load({
             }
             if (findHighlighted) {
               startWatchdog()
+              // Native find selects the hit, but the host's scroll
+              // anchoring can pull the viewport back afterwards. Enforce
+              // the landing over a few frames until the selection is
+              // actually centred in its scrollport.
+              const ensureLanded = (attemptsLeft) => {
+                if (token !== findPaintToken) return
+                const sel = window.getSelection()
+                if (sel === null || sel.rangeCount === 0) return
+                const rect = sel.getRangeAt(0).getClientRects()[0]
+                if (rect === undefined) return
+                const host = findScroller(intended.node.parentElement) ?? document.documentElement
+                const hRect = host.getBoundingClientRect()
+                const centre = hRect.top + hRect.height / 2
+                const distance = Math.abs((rect.top + rect.height / 2) - centre)
+                if (distance > 120 && attemptsLeft > 0) {
+                  host.scrollTop += (rect.top - hRect.top) - host.clientHeight / 2 + rect.height / 2
+                  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => ensureLanded(attemptsLeft - 1))
+                  else ensureLanded(attemptsLeft - 1)
+                }
+              }
+              if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => ensureLanded(3))
+              else ensureLanded(3)
               return
             }
           }
@@ -1528,26 +1592,6 @@ window.__ModuleLoader__.load({
         const targetRect = rangeRects.length > 0
           ? rangeRects[0]
           : (element !== null && element !== undefined ? element.getBoundingClientRect() : undefined)
-        // The conversation's own scrollport: the documented enclosing
-        // [data-conversation-scroll] when it actually scrolls, otherwise the
-        // outermost tall scrollable ancestor in the composed tree. Inner
-        // group/code scroll containers must not win — scrolling only those
-        // leaves the main list where it is.
-        const findScroller = (start) => {
-          const owned = document.querySelector('[data-conversation-scroll]')
-          if (owned !== null && owned.scrollHeight > owned.clientHeight + 1) return owned
-          let found = null
-          let node = start
-          while (node !== null && node !== undefined) {
-            if (node.nodeType === 1) {
-              const style = window.getComputedStyle(node)
-              if ((style.overflowY === 'auto' || style.overflowY === 'scroll' || style.overflowY === 'overlay')
-                && node.scrollHeight > node.clientHeight + 1 && node.clientHeight >= 200) found = node
-            }
-            node = node.parentElement ?? node.getRootNode()?.host ?? null
-          }
-          return found ?? owned
-        }
         const scroller = element !== null && element !== undefined ? findScroller(element) : null
         // Native scrolling first: it scrolls every scrollable ancestor in
         // the composed tree (nested scrollers, shadow hosts) the way the
