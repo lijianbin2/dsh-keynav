@@ -1604,6 +1604,11 @@ window.__ModuleLoader__.load({
               }
               if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => ensureLanded(3))
               else ensureLanded(3)
+              // Host anchoring/fold can drift the landing seconds later;
+              // re-check a few times and pull it back if it drifted.
+              for (const delay of [300, 800, 1500]) {
+                setTimeout(() => ensureLanded(2), delay)
+              }
               return
             }
           }
