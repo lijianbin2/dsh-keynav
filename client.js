@@ -1515,6 +1515,20 @@ window.__ModuleLoader__.load({
           }
           return found ?? owned
         }
+        // Release the host's paging preservation before jumping: once a
+        // jump near the top starts history paging, the viewport owner
+        // restores its captured anchor on every layout change and fights
+        // further programmatic scrolls, because only a real reader
+        // gesture (wheel/pointer/scroll-key) stops preservation. A
+        // synthetic wheel event on the scroller runs that same host
+        // intent path without scrolling by itself.
+        try {
+          const intentTarget = findScroller(hits[findHitIndex].node.parentElement)
+            ?? document.querySelector('[data-chat-flow]')?.parentElement
+          intentTarget?.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true }))
+        } catch (error) {
+          console.error('[keynav] releasing scroll preservation failed:', error)
+        }
         // Native find first: the browser scrolls to and selects the next
         // match itself, which host anchoring/folding cannot fight the way
         // it fights manual scrollTop writes. The DOM list above only
