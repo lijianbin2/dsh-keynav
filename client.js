@@ -1400,20 +1400,25 @@ window.__ModuleLoader__.load({
         const targetRect = rangeRects.length > 0
           ? rangeRects[0]
           : (element !== null && element !== undefined ? element.getBoundingClientRect() : undefined)
-        // The actual scrollable ancestor in the composed tree (the chat
-        // scrollport may be an enclosing [data-conversation-scroll], the
-        // inner list, or a shadow host's container).
+        // The conversation's own scrollport: the documented enclosing
+        // [data-conversation-scroll] when it actually scrolls, otherwise the
+        // outermost tall scrollable ancestor in the composed tree. Inner
+        // group/code scroll containers must not win — scrolling only those
+        // leaves the main list where it is.
         const findScroller = (start) => {
+          const owned = document.querySelector('[data-conversation-scroll]')
+          if (owned !== null && owned.scrollHeight > owned.clientHeight + 1) return owned
+          let found = null
           let node = start
           while (node !== null && node !== undefined) {
             if (node.nodeType === 1) {
               const style = window.getComputedStyle(node)
               if ((style.overflowY === 'auto' || style.overflowY === 'scroll' || style.overflowY === 'overlay')
-                && node.scrollHeight > node.clientHeight + 1) return node
+                && node.scrollHeight > node.clientHeight + 1 && node.clientHeight >= 200) found = node
             }
             node = node.parentElement ?? node.getRootNode()?.host ?? null
           }
-          return document.querySelector('[data-conversation-scroll]')
+          return found ?? owned
         }
         const scroller = element !== null && element !== undefined ? findScroller(element) : null
         if (scroller !== null && scroller !== undefined && targetRect !== undefined) {
@@ -1424,9 +1429,12 @@ window.__ModuleLoader__.load({
         }
         // Paint after the scroll settles: the jump can make the host
         // re-render rows, detaching the pre-scroll range. Re-locate the hit
-        // nearest the viewport centre on the fresh DOM and paint that range
-        // through its own tree's selection (shadow ranges do not paint
-        // through the document selection or document highlight registry).
+        // at the same index on the fresh DOM and paint it through its own
+        // tree's selection (shadow ranges do not paint through the document
+        // selection or document highlight registry). The index and counter
+        // from go() are authoritative — never re-derive them from viewport
+        // proximity, or a scroll the host anchors back would snap the
+        // cycle back to the last hit forever.
         const token = ++findPaintToken
         const paint = () => {
           if (token !== findPaintToken) return
@@ -1435,24 +1443,7 @@ window.__ModuleLoader__.load({
             return candidateElement !== null && candidateElement !== undefined && candidateElement.getClientRects().length > 0
           })
           if (fresh.length === 0) return
-          const host = scroller ?? document.documentElement
-          const hRect = host.getBoundingClientRect()
-          const centre = hRect.top + hRect.height / 2
-          let best = fresh[0]
-          let bestIndex = 0
-          let bestDistance = Infinity
-          fresh.forEach((candidate, index) => {
-            const rect = candidate.node.parentElement?.getBoundingClientRect()
-            if (rect === undefined) return
-            const distance = Math.abs((rect.top + rect.height / 2) - centre)
-            if (distance < bestDistance) {
-              bestDistance = distance
-              best = candidate
-              bestIndex = index
-            }
-          })
-          findHitIndex = bestIndex
-          setFindStatus(String(bestIndex + 1) + '/' + String(fresh.length))
+          const best = fresh[Math.min(findHitIndex, fresh.length - 1)]
           try {
             const freshRange = document.createRange()
             freshRange.setStart(best.node, best.at)
