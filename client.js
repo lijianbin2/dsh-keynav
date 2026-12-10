@@ -1305,6 +1305,7 @@ window.__ModuleLoader__.load({
       'font-family:var(--dsw-font-family);font-size:12px;line-height:1;cursor:pointer;}',
       '.kn-find-btn:hover{color:var(--dsw-alias-label-primary);}',
       '.kn-find-note{font-size:12px;line-height:1.4;color:var(--dsw-alias-label-caption);white-space:nowrap;}',
+      '::highlight(keynav-find){background:var(--dsw-alias-state-business-primary);color:#fff;}',
     ].join('')
 
     /**
@@ -1368,7 +1369,10 @@ window.__ModuleLoader__.load({
           findHitQuery = query
           findHitIndex = -1
         }
-        const hits = collectDomHits(query)
+        const hits = collectDomHits(query).filter(hit => {
+          const element = hit.node.parentElement
+          return element !== null && element !== undefined && element.getClientRects().length > 0
+        })
         if (hits.length === 0) {
           findHitIndex = -1
           setFindStatus(t('findNotFound'))
@@ -1380,16 +1384,29 @@ window.__ModuleLoader__.load({
         setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length))
         const hit = hits[findHitIndex]
         const element = hit.node.parentElement
-        if (element !== null && element !== undefined && typeof element.scrollIntoView === 'function') {
+        // Scroll the conversation's own scrollport directly: scrollIntoView
+        // can be swallowed by nested/virtualized containers in this host.
+        const scroller = document.querySelector('[data-conversation-scroll]')
+        if (scroller !== null && element !== null && element !== undefined) {
+          const sRect = scroller.getBoundingClientRect()
+          const eRect = element.getBoundingClientRect()
+          scroller.scrollTop += (eRect.top - sRect.top) - scroller.clientHeight / 2 + eRect.height / 2
+        } else if (element !== null && element !== undefined && typeof element.scrollIntoView === 'function') {
           element.scrollIntoView({ block: 'center' })
         }
         try {
           const range = document.createRange()
           range.setStart(hit.node, hit.at)
           range.setEnd(hit.node, hit.at + query.length)
-          const selection = window.getSelection()
-          selection?.removeAllRanges()
-          selection?.addRange(range)
+          // CSS Custom Highlight paints regardless of focus/selection state
+          // (and inside shadow trees), where a document Selection may not show.
+          if (typeof window.Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights) {
+            CSS.highlights.set('keynav-find', new window.Highlight(range))
+          } else {
+            const selection = window.getSelection()
+            selection?.removeAllRanges()
+            selection?.addRange(range)
+          }
           findHighlighted = true
         } catch (error) {
           console.error('[keynav] highlighting the search hit failed:', error)
@@ -1400,6 +1417,11 @@ window.__ModuleLoader__.load({
         setFindBarOpen(false)
         if (findHighlighted) {
           findHighlighted = false
+          try {
+            CSS.highlights?.delete('keynav-find')
+          } catch {
+            // Nothing to clear; closing still proceeds.
+          }
           try {
             window.getSelection()?.removeAllRanges()
           } catch {
