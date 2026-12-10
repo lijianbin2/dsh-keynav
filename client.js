@@ -50,13 +50,13 @@ window.__ModuleLoader__.load({
     let findCaret = [0, 0]
     let findHighlighted = false
     let findMark
+    let findUserTookOver = false
     let findSelection
     let findPaintToken = 0
     let findRepaintTimer
     let findInputFocus
     let findHitIndex = -1
     let findHitQuery = ''
-    let findRootKind = ''
     function subscribeFindBar(listener) {
       findBarState.listeners.add(listener)
       return () => { findBarState.listeners.delete(listener) }
@@ -953,6 +953,7 @@ window.__ModuleLoader__.load({
      * @param plan - resolved layout and Session id.
      */
     function applySearch(plan) {
+      findUserTookOver = false
       setFindBarOpen(true, plan.sessionId)
       if (plan.layout !== undefined && plan.layout !== null) {
         try {
@@ -1337,7 +1338,6 @@ window.__ModuleLoader__.load({
       const flowRoot = document.querySelector('[data-chat-flow]')
       const scrollRoot = flowRoot === null ? document.querySelector('[data-conversation-scroll]') : null
       const scroller = flowRoot ?? scrollRoot ?? document.body
-      findRootKind = flowRoot !== null ? 'flow' : (scrollRoot !== null ? 'scr' : 'body')
       const hits = []
       // Composed-tree order: a shadow host's shadow content is walked at the
       // host's own position, so hit 1 is the first match in reading order.
@@ -1408,6 +1408,26 @@ window.__ModuleLoader__.load({
       }, [])
 
       useEffect(() => {
+        if (!bar.open) return undefined
+        const onTakeover = (event) => {
+          if (event.isTrusted === false) return
+          const target = event.target
+          if (target instanceof Element && target.closest('.kn-find') !== null) return
+          findUserTookOver = true
+        }
+        window.addEventListener('wheel', onTakeover, { capture: true, passive: true })
+        window.addEventListener('touchmove', onTakeover, { capture: true, passive: true })
+        window.addEventListener('pointerdown', onTakeover, { capture: true })
+        window.addEventListener('keydown', onTakeover, { capture: true })
+        return () => {
+          window.removeEventListener('wheel', onTakeover, { capture: true })
+          window.removeEventListener('touchmove', onTakeover, { capture: true })
+          window.removeEventListener('pointerdown', onTakeover, { capture: true })
+          window.removeEventListener('keydown', onTakeover, { capture: true })
+        }
+      }, [bar.open])
+
+      useEffect(() => {
         if (!bar.open) return
         const element = inputRef.current
         if (element === null || element === undefined) return
@@ -1450,6 +1470,7 @@ window.__ModuleLoader__.load({
           : (findHitIndex + 1) % hits.length
         setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length))
         const token = ++findPaintToken
+        findUserTookOver = false
         const startWatchdog = () => {
           if (findRepaintTimer !== undefined) clearInterval(findRepaintTimer)
           const repaintId = setInterval(() => {
@@ -1458,6 +1479,7 @@ window.__ModuleLoader__.load({
               if (findRepaintTimer === repaintId) findRepaintTimer = undefined
               return
             }
+            if (findUserTookOver) return
             let alive = false
             try {
               if (findMark !== undefined && findMark !== null) {
@@ -1580,7 +1602,7 @@ window.__ModuleLoader__.load({
                   }
                 } catch { /* the native selection alone still shows the hit */ }
                 findHighlighted = true
-                setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length) + ' ·native ' + findRootKind)
+                setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length))
               }
             } catch (error) {
               console.error('[keynav] recording the native find selection failed:', error)
@@ -1592,7 +1614,7 @@ window.__ModuleLoader__.load({
               // the landing over a few frames until the selection is
               // actually centred in its scrollport.
               const ensureLanded = (attemptsLeft) => {
-                if (token !== findPaintToken) return
+                if (token !== findPaintToken || findUserTookOver) return
                 const sel = window.getSelection()
                 if (sel === null || sel.rangeCount === 0) return
                 const rect = sel.getRangeAt(0).getClientRects()[0]
@@ -1606,11 +1628,6 @@ window.__ModuleLoader__.load({
                   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => ensureLanded(attemptsLeft - 1))
                   else ensureLanded(attemptsLeft - 1)
                   return
-                }
-                try {
-                  setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length) + ' ·native ' + findRootKind + ' d' + String(Math.round(distance)))
-                } catch {
-                  // Diagnostic suffix only.
                 }
               }
               if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => ensureLanded(3))
@@ -1666,11 +1683,7 @@ window.__ModuleLoader__.load({
           if (token !== findPaintToken) return
           unwrapFindMark()
           const fresh = collectDomHits(query).filter(candidate => isHitVisible(candidate.node.parentElement))
-          if (fresh.length === 0) {
-            const base = findBarState.snapshot.status.split(' ·')[0]
-            setFindStatus(base + ' ·empty ' + findRootKind)
-            return
-          }
+          if (fresh.length === 0) return
           const host = scroller ?? document.documentElement
           const hRect = host.getBoundingClientRect()
           const centre = hRect.top + hRect.height / 2
@@ -1695,7 +1708,7 @@ window.__ModuleLoader__.load({
               bestRect = rect
             }
           }
-          if (attemptsLeft > 0 && bestDistance > 120) {
+          if (attemptsLeft > 0 && !findUserTookOver && bestDistance > 120) {
             // Off-centre after the jump (parent-block centring, host
             // fold/anchor settling): re-scroll natively to the fresh hit
             // and retry — layout keeps changing for a few frames while
@@ -1763,22 +1776,6 @@ window.__ModuleLoader__.load({
           } catch (error) {
             console.error('[keynav] highlighting the search hit failed:', error)
           }
-          // Temporary diagnostic: report which paint route actually stuck,
-          // appended to the counter (e.g. "3/50 ·mark").
-          let route = 'none'
-          try {
-            if (findMark !== undefined && findMark !== null && findMark.isConnected) route = 'mark'
-            else if (typeof CSS !== 'undefined' && CSS.highlights && CSS.highlights.has('keynav-find')) route = 'css'
-            else if (findSelection !== undefined && findSelection !== null && findSelection.rangeCount > 0) route = 'sel'
-          } catch {
-            route = 'none'
-          }
-          try {
-            const base = findBarState.snapshot.status.split(' ·')[0]
-            setFindStatus(base + ' ·' + route + ' ' + findRootKind + ' d' + String(Math.round(bestDistance)))
-          } catch {
-            // The suffix is diagnostic only.
-          }
         }
         const schedulePaint = (attemptsLeft) => {
           const run = () => {
@@ -1786,12 +1783,6 @@ window.__ModuleLoader__.load({
               paint(attemptsLeft)
             } catch (error) {
               console.error('[keynav] find paint failed:', error)
-              try {
-                const base = findBarState.snapshot.status.split(' ·')[0]
-                setFindStatus(base + ' ·err')
-              } catch {
-                // The suffix is diagnostic only.
-              }
             }
           }
           if (typeof requestAnimationFrame === 'function') {
