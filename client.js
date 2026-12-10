@@ -1483,7 +1483,7 @@ window.__ModuleLoader__.load({
                   if (rect !== undefined) {
                     const hRect = host.getBoundingClientRect()
                     const centre = hRect.top + hRect.height / 2
-                    if (Math.abs((rect.top + rect.height / 2) - centre) > hRect.height / 2) {
+                    if (Math.abs((rect.top + rect.height / 2) - centre) > 120) {
                       host.scrollTop += (rect.top - hRect.top) - host.clientHeight / 2 + rect.height / 2
                     }
                   }
@@ -1605,6 +1605,12 @@ window.__ModuleLoader__.load({
                   host.scrollTop += (rect.top - hRect.top) - host.clientHeight / 2 + rect.height / 2
                   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => ensureLanded(attemptsLeft - 1))
                   else ensureLanded(attemptsLeft - 1)
+                  return
+                }
+                try {
+                  setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length) + ' ·native ' + findRootKind + ' d' + String(Math.round(distance)))
+                } catch {
+                  // Diagnostic suffix only.
                 }
               }
               if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => ensureLanded(3))
