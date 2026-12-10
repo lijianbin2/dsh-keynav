@@ -32,7 +32,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useSyncExternalStore, useEffect, useRef, useState } = React
+    const { useSyncExternalStore, useEffect, useRef } = React
 
     /** Dictionary namespace owned by this plugin. */
     const NS = 'keynav'
@@ -41,13 +41,14 @@ window.__ModuleLoader__.load({
     /** Stable empty catalog so `useSyncExternalStore` never sees a fresh array. */
     const EMPTY_CATALOG = Object.freeze([])
     /** Open state of the conversation find bar, shared by the shortcut and the dock entry. */
-    const findBarState = { listeners: new Set(), snapshot: Object.freeze({ open: false, request: 0, query: '' }) }
+    const findBarState = { listeners: new Set(), snapshot: Object.freeze({ open: false, request: 0, query: '', status: '' }) }
     let findRefocus
     // Shared across remounts so a dock re-render cannot lose the query, the
     // pending search, the caret, or whether a highlight needs clearing.
     let findTimer
     let findCaret = [0, 0]
     let findHighlighted = false
+    let findFocusHandled = -1
     function subscribeFindBar(listener) {
       findBarState.listeners.add(listener)
       return () => { findBarState.listeners.delete(listener) }
@@ -57,13 +58,19 @@ window.__ModuleLoader__.load({
     }
     function setFindBarOpen(open) {
       const previous = findBarState.snapshot
-      findBarState.snapshot = Object.freeze({ open, request: previous.request + 1, query: previous.query })
+      findBarState.snapshot = Object.freeze({ open, request: previous.request + 1, query: previous.query, status: open ? '' : previous.status })
       for (const listener of findBarState.listeners) listener()
     }
     function setFindQuery(query) {
       const previous = findBarState.snapshot
       if (previous.query === query) return
-      findBarState.snapshot = Object.freeze({ open: previous.open, request: previous.request, query })
+      findBarState.snapshot = Object.freeze({ open: previous.open, request: previous.request, query, status: previous.status })
+      for (const listener of findBarState.listeners) listener()
+    }
+    function setFindStatus(status) {
+      const previous = findBarState.snapshot
+      if (previous.status === status) return
+      findBarState.snapshot = Object.freeze({ open: previous.open, request: previous.request, query: previous.query, status })
       for (const listener of findBarState.listeners) listener()
     }
     function cancelFindTimer() {
@@ -1272,16 +1279,27 @@ window.__ModuleLoader__.load({
       const t = props.t
       const bar = useSyncExternalStore(subscribeFindBar, findSnapshot)
       const inputRef = useRef(null)
-      const [status, setStatus] = useState('')
 
       useEffect(() => () => cancelFindTimer(), [])
 
       useEffect(() => {
         if (!bar.open) return
         const element = inputRef.current
-        if (element !== null && element !== undefined) {
+        if (element === null || element === undefined) return
+        if (findFocusHandled !== bar.request) {
+          findFocusHandled = bar.request
           element.focus()
           element.select()
+        } else if (document.activeElement !== element) {
+          // Remount while already open (the dock can remount when the
+          // conversation re-renders): take focus back without selecting,
+          // or the next typed character would replace the whole query.
+          element.focus()
+          try {
+            element.setSelectionRange(findCaret[0], findCaret[1])
+          } catch {
+            // Caret restore is best-effort.
+          }
         }
       }, [bar.open, bar.request])
 
@@ -1289,11 +1307,11 @@ window.__ModuleLoader__.load({
 
       const runFind = (text, backward) => {
         if (text === '') {
-          setStatus('')
+          setFindStatus('')
           return
         }
         if (typeof window === 'undefined' || typeof window.find !== 'function') {
-          setStatus('unavailable')
+          setFindStatus('unavailable')
           return
         }
         let found = false
@@ -1303,7 +1321,7 @@ window.__ModuleLoader__.load({
           console.error('[keynav] conversation find failed:', error)
         }
         if (found) findHighlighted = true
-        setStatus(found ? '' : 'miss')
+        setFindStatus(found ? '' : 'miss')
         // Finding moves the page selection, which can pull keyboard focus out
         // of this input (the host tracks conversation selection). Hand focus
         // and the caret back so typing can continue uninterrupted.
@@ -1320,7 +1338,7 @@ window.__ModuleLoader__.load({
       const scheduleFind = (text, backward) => {
         cancelFindTimer()
         if (text === '') {
-          setStatus('')
+          setFindStatus('')
           return
         }
         findTimer = setTimeout(() => {
@@ -1376,8 +1394,8 @@ window.__ModuleLoader__.load({
             }
           },
         }),
-        status === 'miss' ? h('span', { className: 'kn-find-note' }, t('findNotFound')) : null,
-        status === 'unavailable' ? h('span', { className: 'kn-find-note' }, t('searchUnavailable')) : null,
+        bar.status === 'miss' ? h('span', { className: 'kn-find-note' }, t('findNotFound')) : null,
+        bar.status === 'unavailable' ? h('span', { className: 'kn-find-note' }, t('searchUnavailable')) : null,
         h('button', {
           type: 'button',
           className: 'kn-find-btn',
