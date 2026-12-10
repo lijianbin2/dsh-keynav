@@ -1457,13 +1457,36 @@ window.__ModuleLoader__.load({
         // Native find first: the browser scrolls to and selects the next
         // match itself, which host anchoring/folding cannot fight the way
         // it fights manual scrollTop writes. The DOM list above only
-        // keeps the counter honest.
+        // keeps the counter honest. The selection is first collapsed onto
+        // the intended hit so the unscoped native search can only ever
+        // land there — never on the sidebar, status bar, or this bar.
         if (typeof window.find === 'function') {
           let found = false
           try {
+            const intended = hits[findHitIndex]
+            const anchorRange = document.createRange()
+            if (backward) {
+              anchorRange.setStart(intended.node, intended.at + query.length)
+              anchorRange.collapse(false)
+            } else {
+              anchorRange.setStart(intended.node, intended.at === 0 ? 0 : intended.at - 1)
+              anchorRange.collapse(true)
+            }
+            const preSelection = window.getSelection()
+            preSelection?.removeAllRanges()
+            preSelection?.addRange(anchorRange)
             found = window.find(query, false, backward, true)
+            if (found) {
+              const check = window.getSelection()
+              const range0 = check !== null && check.rangeCount > 0 ? check.getRangeAt(0) : undefined
+              const onIntended = range0 !== undefined
+                && range0.startContainer === intended.node
+                && range0.startOffset === intended.at
+              if (!onIntended) found = false
+            }
           } catch (error) {
             console.error('[keynav] native find failed:', error)
+            found = false
           }
           if (found) {
             try {
