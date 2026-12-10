@@ -1281,16 +1281,36 @@ window.__ModuleLoader__.load({
 
     /**
      * Whether a hit's element is actually shown: not inside a folded
-     * ([hidden]) group and generating boxes. Folded process groups are
-     * the host's own visibility signal (its viewport code tests
-     * closest('[hidden]')), and rects alone still pass for clipped
-     * collapsed content that is never painted.
+     * ([hidden] or collapsed process) group and generating boxes. Folded
+     * process groups clip their body without [hidden] or visibility
+     * changes, so rects alone pass while the text is never painted;
+     * their header toggle's aria-expanded is the reliable signal.
      * @param element - the hit text node's parent element.
      * @returns true when the hit can be scrolled to and seen.
      */
     function isHitVisible(element) {
       if (element === null || element === undefined) return false
       if (element.closest('[hidden]') !== null) return false
+      // Folded process groups clip their body without [hidden] or
+      // visibility changes, so rects/checkVisibility still pass while the
+      // text can never be seen. Their header toggle carries the state.
+      const processBody = element.closest('[data-step-process-body]')
+      if (processBody !== null) {
+        let controller = null
+        if (processBody.id) {
+          try {
+            controller = document.querySelector('button[aria-controls="' + CSS.escape(processBody.id) + '"]')
+          } catch {
+            controller = null
+          }
+        }
+        if (controller !== null) {
+          if (controller.getAttribute('aria-expanded') === 'false') return false
+        } else {
+          const group = element.closest('[data-step-process]')
+          if (group !== null && group.querySelector('button[aria-expanded="false"]') !== null) return false
+        }
+      }
       if (typeof element.checkVisibility === 'function') {
         try {
           if (!element.checkVisibility({ checkVisibilityCSS: true })) return false
