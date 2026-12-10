@@ -1428,22 +1428,53 @@ window.__ModuleLoader__.load({
           element.scrollIntoView({ block: 'center' })
         }
         // Paint after the scroll settles: the jump can make the host
-        // re-render rows, detaching the pre-scroll range. Re-locate the hit
-        // at the same index on the fresh DOM and paint it through its own
-        // tree's selection (shadow ranges do not paint through the document
-        // selection or document highlight registry). The index and counter
-        // from go() are authoritative — never re-derive them from viewport
-        // proximity, or a scroll the host anchors back would snap the
-        // cycle back to the last hit forever.
+        // fold/unfold rows, detaching the pre-scroll range and changing
+        // which hits are visible. Re-locate on the fresh DOM the hit
+        // nearest the viewport centre — the one just scrolled to — and
+        // paint only that, through its own tree's selection (shadow
+        // ranges do not paint through the document selection or highlight
+        // registry). The index and counter stay owned by go(); paint
+        // never re-derives them, so it cannot snap the cycle back.
         const token = ++findPaintToken
-        const paint = () => {
+        const paint = (retried) => {
           if (token !== findPaintToken) return
           const fresh = collectDomHits(query).filter(candidate => {
             const candidateElement = candidate.node.parentElement
             return candidateElement !== null && candidateElement !== undefined && candidateElement.getClientRects().length > 0
           })
           if (fresh.length === 0) return
-          const best = fresh[Math.min(findHitIndex, fresh.length - 1)]
+          const host = scroller ?? document.documentElement
+          const hRect = host.getBoundingClientRect()
+          const centre = hRect.top + hRect.height / 2
+          let best = fresh[0]
+          let bestRect
+          let bestDistance = Infinity
+          for (const candidate of fresh) {
+            let rect
+            try {
+              const candidateRange = document.createRange()
+              candidateRange.setStart(candidate.node, candidate.at)
+              candidateRange.setEnd(candidate.node, candidate.at + query.length)
+              rect = candidateRange.getClientRects()[0]
+            } catch {
+              rect = undefined
+            }
+            if (rect === undefined) continue
+            const distance = Math.abs((rect.top + rect.height / 2) - centre)
+            if (distance < bestDistance) {
+              bestDistance = distance
+              best = candidate
+              bestRect = rect
+            }
+          }
+          if (!retried && bestDistance > hRect.height / 2 && bestRect !== undefined) {
+            // Still off-screen (host anchoring fought the first scroll):
+            // correct once from the fresh rect, then repaint next frame.
+            host.scrollTop += (bestRect.top - hRect.top) - host.clientHeight / 2 + bestRect.height / 2
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => paint(true))
+            else paint(true)
+            return
+          }
           try {
             const freshRange = document.createRange()
             freshRange.setStart(best.node, best.at)
@@ -1469,9 +1500,9 @@ window.__ModuleLoader__.load({
           }
         }
         if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => requestAnimationFrame(paint))
+          requestAnimationFrame(() => requestAnimationFrame(() => paint(false)))
         } else {
-          paint()
+          paint(false)
         }
       }
 
