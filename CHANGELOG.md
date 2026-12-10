@@ -3,12 +3,12 @@
 ## Unreleased
 
 - **`Ctrl+F` searches the current conversation.** Opens a find bar under the
-  composer in this conversation: type a phrase, press Enter to jump to the
-  first match in the loaded text (user, steering and assistant messages),
-  Enter again for the next, Shift+Enter for the previous, Esc closes. Typing
-  alone searches nothing, so IME composition and focus are never interrupted
-  while composing a query; jumping pages older history in when needed. On Web
-  the default is `Ctrl+Alt+F` because browsers reserve `Ctrl+F`.
+  composer in this conversation: type a phrase, press Enter to cycle matches
+  in the currently rendered conversation text (Enter next, Shift+Enter
+  previous, with an `n/total` counter), Esc closes. Typing alone searches
+  nothing, so IME composition and focus are never interrupted while composing
+  a query. Only rendered content can match, so scroll older history into view
+  first. On Web the default is `Ctrl+Alt+F` because browsers reserve `Ctrl+F`.
 
 ## 1.3.2
 

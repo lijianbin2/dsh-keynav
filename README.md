@@ -82,12 +82,12 @@ notice instead of failing the whole sync. Cancelling the picker syncs nothing.
 
 `Ctrl + F` opens a find bar in the composer dock of the current conversation.
 Typing only records the phrase — nothing is searched until you press Enter,
-which jumps to the first match in the loaded conversation text (user, steering
-and assistant messages); Enter again goes to the next match, Shift+Enter to
-the previous one, and Esc closes the bar, clears the highlight and returns
-focus to the composer. Jumping pages older history in when the match is
-beyond what is currently loaded. On Web the default is `Ctrl + Alt + F`
-because browsers reserve `Ctrl + F` for their own find bar.
+which cycles through matches in the currently rendered conversation text
+(Enter: next, Shift+Enter: previous; the bar shows an `n/total` counter). Esc
+closes the bar, clears the highlight and returns focus to the composer. Only
+content that is actually rendered can match, so scroll older history into
+view first. On Web the default is `Ctrl + Alt + F` because browsers reserve
+`Ctrl + F` for their own find bar.
 
 `Alt + Home` / `Alt + End` jump to the first or the last Session of that same
 workspace list. DSH's shortcut catalog has no `Home`/`End` physical codes, so the
