@@ -1270,23 +1270,21 @@ window.__ModuleLoader__.load({
       if (needle === '' || typeof document === 'undefined') return []
       const scroller = document.querySelector('[data-conversation-scroll]') ?? document.body
       const hits = []
-      const visit = (root) => {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-        let candidate = walker.nextNode()
-        while (candidate !== null && hits.length < 50) {
-          const at = candidate.nodeValue.toLowerCase().indexOf(needle)
-          if (at >= 0) hits.push({ node: candidate, at })
-          candidate = walker.nextNode()
-        }
-        if (hits.length >= 50) return
-        const elements = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT)
-        let element = elements.nextNode()
-        while (element !== null && hits.length < 50) {
-          if (element.shadowRoot) visit(element.shadowRoot)
-          element = elements.nextNode()
+      // Composed-tree order: a shadow host's shadow content is walked at the
+      // host's own position, so hit 1 is the first match in reading order.
+      const walk = (parent) => {
+        for (const child of parent.childNodes) {
+          if (hits.length >= 50) return
+          if (child.nodeType === 3) {
+            const at = child.nodeValue.toLowerCase().indexOf(needle)
+            if (at >= 0) hits.push({ node: child, at })
+          } else if (child.nodeType === 1) {
+            if (child.shadowRoot) walk(child.shadowRoot)
+            walk(child)
+          }
         }
       }
-      visit(scroller)
+      walk(scroller)
       return hits
     }
 
@@ -1384,32 +1382,46 @@ window.__ModuleLoader__.load({
         setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length))
         const hit = hits[findHitIndex]
         const element = hit.node.parentElement
+        // The match's own range rect, not its parent element's: the parent
+        // can be a whole message tall, and centering that lands far away
+        // from the matched words.
+        let range
+        try {
+          range = document.createRange()
+          range.setStart(hit.node, hit.at)
+          range.setEnd(hit.node, hit.at + query.length)
+        } catch (error) {
+          console.error('[keynav] building the search hit range failed:', error)
+          range = undefined
+        }
+        const rangeRects = range === undefined ? [] : range.getClientRects()
+        const targetRect = rangeRects.length > 0
+          ? rangeRects[0]
+          : (element !== null && element !== undefined ? element.getBoundingClientRect() : undefined)
         // Scroll the conversation's own scrollport directly: scrollIntoView
         // can be swallowed by nested/virtualized containers in this host.
         const scroller = document.querySelector('[data-conversation-scroll]')
-        if (scroller !== null && element !== null && element !== undefined) {
+        if (scroller !== null && targetRect !== undefined) {
           const sRect = scroller.getBoundingClientRect()
-          const eRect = element.getBoundingClientRect()
-          scroller.scrollTop += (eRect.top - sRect.top) - scroller.clientHeight / 2 + eRect.height / 2
+          scroller.scrollTop += (targetRect.top - sRect.top) - scroller.clientHeight / 2 + targetRect.height / 2
         } else if (element !== null && element !== undefined && typeof element.scrollIntoView === 'function') {
           element.scrollIntoView({ block: 'center' })
         }
-        try {
-          const range = document.createRange()
-          range.setStart(hit.node, hit.at)
-          range.setEnd(hit.node, hit.at + query.length)
-          // CSS Custom Highlight paints regardless of focus/selection state
-          // (and inside shadow trees), where a document Selection may not show.
-          if (typeof window.Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights) {
-            CSS.highlights.set('keynav-find', new window.Highlight(range))
-          } else {
-            const selection = window.getSelection()
-            selection?.removeAllRanges()
-            selection?.addRange(range)
+        if (range !== undefined) {
+          try {
+            // CSS Custom Highlight paints regardless of focus/selection state
+            // (and inside shadow trees), where a document Selection may not show.
+            if (typeof window.Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights) {
+              CSS.highlights.set('keynav-find', new window.Highlight(range))
+            } else {
+              const selection = window.getSelection()
+              selection?.removeAllRanges()
+              selection?.addRange(range)
+            }
+            findHighlighted = true
+          } catch (error) {
+            console.error('[keynav] highlighting the search hit failed:', error)
           }
-          findHighlighted = true
-        } catch (error) {
-          console.error('[keynav] highlighting the search hit failed:', error)
         }
       }
 
