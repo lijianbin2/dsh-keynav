@@ -1305,7 +1305,7 @@ window.__ModuleLoader__.load({
       'font-family:var(--dsw-font-family);font-size:12px;line-height:1;cursor:pointer;}',
       '.kn-find-btn:hover{color:var(--dsw-alias-label-primary);}',
       '.kn-find-note{font-size:12px;line-height:1.4;color:var(--dsw-alias-label-caption);white-space:nowrap;}',
-      '::highlight(keynav-find){background:var(--dsw-alias-state-business-primary);color:#fff;}',
+      '::highlight(keynav-find){background:#ffd54d;color:#1a1a1a;}',
     ].join('')
 
     /**
@@ -1467,10 +1467,15 @@ window.__ModuleLoader__.load({
               bestRect = rect
             }
           }
-          if (!retried && bestDistance > hRect.height / 2 && bestRect !== undefined) {
+          if (!retried && bestDistance > hRect.height / 2) {
             // Still off-screen (host anchoring fought the first scroll):
-            // correct once from the fresh rect, then repaint next frame.
-            host.scrollTop += (bestRect.top - hRect.top) - host.clientHeight / 2 + bestRect.height / 2
+            // correct once with native scrolling, then repaint next frame.
+            const bestElement = best.node.parentElement
+            if (bestElement !== null && bestElement !== undefined && typeof bestElement.scrollIntoView === 'function') {
+              bestElement.scrollIntoView({ block: 'center' })
+            } else if (bestRect !== undefined) {
+              host.scrollTop += (bestRect.top - hRect.top) - host.clientHeight / 2 + bestRect.height / 2
+            }
             if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => paint(true))
             else paint(true)
             return
@@ -1499,14 +1504,22 @@ window.__ModuleLoader__.load({
             console.error('[keynav] highlighting the search hit failed:', error)
           }
         }
-        if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => requestAnimationFrame(() => paint(false)))
-        } else {
-          paint(false)
+        const schedulePaint = (retried) => {
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => requestAnimationFrame(() => paint(retried)))
+          } else {
+            paint(retried)
+          }
         }
+        schedulePaint(false)
+        // The host can re-render rows a beat after the jump (fold policy,
+        // late layout), detaching the painted range. Repaint once more
+        // after that settles; the token keeps stale paints out.
+        setTimeout(() => schedulePaint(true), 350)
       }
 
       const close = () => {
+        findPaintToken += 1
         setFindBarOpen(false)
         if (findHighlighted) {
           findHighlighted = false
@@ -1545,6 +1558,7 @@ window.__ModuleLoader__.load({
             setFindQuery(text)
             findHitQuery = ''
             findHitIndex = -1
+            findPaintToken += 1
             setFindStatus('')
           },
           onKeyDown: (event) => {
