@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **`Ctrl+F` searches the current conversation.** Opens a find bar in the composer
+  dock and searches the rendered conversation as you type: Enter for the next
+  match, Shift+Enter for the previous, Esc closes and returns focus to the
+  composer. It delegates to the page find, so history that is not rendered yet
+  must be scrolled into view first. On Web the default is `Ctrl+Alt+F` because
+  browsers reserve `Ctrl+F`.
+
 ## 1.3.2
 
 - **A model picked with `Ctrl+M` now applies to the whole current workspace.**

@@ -22,11 +22,12 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
 | `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft; the pick is then written to every other unarchived Session of the current workspace. |
+| `Ctrl + F` | `Ctrl + Alt + F` | Opens a find bar under the composer and searches the current conversation as you type: Enter for the next match, Shift+Enter for the previous, Esc to close. |
 | `Alt + Home` | `Alt + Home` | Jumps to the **first** Session of the current workspace's session list. |
 | `Alt + End` | `Alt + End` | Jumps to the **last** Session of that list. |
 | `Ctrl + Alt + D` (Windows, system-wide) | same | Shows or hides the DSH desktop window, even while another application has focus. Registered by the Host half, not by the shortcut catalog. |
 
-On macOS `Ctrl` is `Cmd` (`primary`). The six editable commands appear in
+On macOS `Ctrl` is `Cmd` (`primary`). The seven editable commands appear in
 **Settings → General → Keyboard shortcuts**, where they can be rebound, cleared,
 or restored; the plugin's panel shows their effective keycaps. Message-history
 `↑`/`↓` are fixed local input and appear as read-only rows, because the shortcut
@@ -78,6 +79,14 @@ same `session.selectModel` the official selector uses. Sessions in other
 workspaces and addressed subagents are never touched, and a Session that cannot
 accept the write right now (for example while it is running) is skipped with a
 notice instead of failing the whole sync. Cancelling the picker syncs nothing.
+
+`Ctrl + F` opens a small find bar in the composer dock and searches the currently
+rendered conversation as you type: Enter goes to the next match, Shift+Enter to
+the previous one, and Esc closes the bar, clears the highlight and returns focus
+to the composer. It delegates to the page find (`window.find`), so only content
+that is actually rendered can match — scroll older history into view first, the
+same limitation as message-history recall. On Web the default is `Ctrl + Alt + F`
+because browsers reserve `Ctrl + F` for their own find bar.
 
 `Alt + Home` / `Alt + End` jump to the first or the last Session of that same
 workspace list. DSH's shortcut catalog has no `Home`/`End` physical codes, so the
