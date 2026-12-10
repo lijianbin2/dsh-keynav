@@ -1429,6 +1429,64 @@ window.__ModuleLoader__.load({
           ? (findHitIndex <= 0 ? hits.length - 1 : findHitIndex - 1)
           : (findHitIndex + 1) % hits.length
         setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length))
+        const token = ++findPaintToken
+        const startWatchdog = () => {
+          if (findRepaintTimer !== undefined) clearInterval(findRepaintTimer)
+          const repaintId = setInterval(() => {
+            if (token !== findPaintToken || !findBarState.snapshot.open) {
+              clearInterval(repaintId)
+              if (findRepaintTimer === repaintId) findRepaintTimer = undefined
+              return
+            }
+            let alive = false
+            try {
+              if (findMark !== undefined && findMark !== null) {
+                alive = findMark.isConnected
+              } else {
+                alive = findSelection !== undefined && findSelection !== null
+                  && findSelection.rangeCount > 0
+                  && findSelection.getRangeAt(0).startContainer.isConnected
+              }
+            } catch {
+              alive = false
+            }
+            if (!alive) paint(0)
+          }, 1000)
+          findRepaintTimer = repaintId
+        }
+        // Native find first: the browser scrolls to and selects the next
+        // match itself, which host anchoring/folding cannot fight the way
+        // it fights manual scrollTop writes. The DOM list above only
+        // keeps the counter honest.
+        if (typeof window.find === 'function') {
+          let found = false
+          try {
+            found = window.find(query, false, backward, true)
+          } catch (error) {
+            console.error('[keynav] native find failed:', error)
+          }
+          if (found) {
+            try {
+              const selection = window.getSelection()
+              if (selection !== null && selection.rangeCount > 0) {
+                findSelection = selection
+                try {
+                  if (typeof window.Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights) {
+                    CSS.highlights.set('keynav-find', new window.Highlight(selection.getRangeAt(0).cloneRange()))
+                  }
+                } catch { /* the native selection alone still shows the hit */ }
+                findHighlighted = true
+                setFindStatus(String(findHitIndex + 1) + '/' + String(hits.length) + ' ·native')
+              }
+            } catch (error) {
+              console.error('[keynav] recording the native find selection failed:', error)
+            }
+            if (findHighlighted) {
+              startWatchdog()
+              return
+            }
+          }
+        }
         const hit = hits[findHitIndex]
         const element = hit.node.parentElement
         // The match's own range rect, not its parent element's: the parent
@@ -1487,7 +1545,6 @@ window.__ModuleLoader__.load({
         // ranges do not paint through the document selection or highlight
         // registry). The index and counter stay owned by go(); paint
         // never re-derives them, so it cannot snap the cycle back.
-        const token = ++findPaintToken
         const paint = (attemptsLeft) => {
           if (token !== findPaintToken) return
           unwrapFindMark()
@@ -1632,32 +1689,7 @@ window.__ModuleLoader__.load({
         // after that settles (no further scrolling); the token keeps
         // stale paints out.
         setTimeout(() => schedulePaint(0), 350)
-        // Keep the highlight alive while the bar stays open: the host can
-        // re-render rows seconds after the jump, detaching the painted
-        // mark. Every second, cheaply check whether it is still attached;
-        // only repaint when it is not (no scrolling from the watchdog).
-        if (findRepaintTimer !== undefined) clearInterval(findRepaintTimer)
-        const repaintId = setInterval(() => {
-          if (token !== findPaintToken || !findBarState.snapshot.open) {
-            clearInterval(repaintId)
-            if (findRepaintTimer === repaintId) findRepaintTimer = undefined
-            return
-          }
-          let alive = false
-          try {
-            if (findMark !== undefined && findMark !== null) {
-              alive = findMark.isConnected
-            } else {
-              alive = findSelection !== undefined && findSelection !== null
-                && findSelection.rangeCount > 0
-                && findSelection.getRangeAt(0).startContainer.isConnected
-            }
-          } catch {
-            alive = false
-          }
-          if (!alive) paint(0)
-        }, 1000)
-        findRepaintTimer = repaintId
+        startWatchdog()
       }
 
       const close = () => {
