@@ -1279,6 +1279,28 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Whether a hit's element is actually shown: not inside a folded
+     * ([hidden]) group and generating boxes. Folded process groups are
+     * the host's own visibility signal (its viewport code tests
+     * closest('[hidden]')), and rects alone still pass for clipped
+     * collapsed content that is never painted.
+     * @param element - the hit text node's parent element.
+     * @returns true when the hit can be scrolled to and seen.
+     */
+    function isHitVisible(element) {
+      if (element === null || element === undefined) return false
+      if (element.closest('[hidden]') !== null) return false
+      if (typeof element.checkVisibility === 'function') {
+        try {
+          if (!element.checkVisibility({ checkVisibilityCSS: true })) return false
+        } catch {
+          // Fall through to the rect test below.
+        }
+      }
+      return element.getClientRects().length > 0
+    }
+
+    /**
      * Collect text-node hits for a phrase inside the conversation scrollport,
      * descending into shadow roots. This searches exactly what is rendered,
      * which is the same content the user can see.
@@ -1389,10 +1411,7 @@ window.__ModuleLoader__.load({
           findHitQuery = query
           findHitIndex = -1
         }
-        const hits = collectDomHits(query).filter(hit => {
-          const element = hit.node.parentElement
-          return element !== null && element !== undefined && element.getClientRects().length > 0
-        })
+        const hits = collectDomHits(query).filter(hit => isHitVisible(hit.node.parentElement))
         if (hits.length === 0) {
           findHitIndex = -1
           setFindStatus(t('findNotFound'))
@@ -1464,10 +1483,7 @@ window.__ModuleLoader__.load({
         const paint = (retried) => {
           if (token !== findPaintToken) return
           unwrapFindMark()
-          const fresh = collectDomHits(query).filter(candidate => {
-            const candidateElement = candidate.node.parentElement
-            return candidateElement !== null && candidateElement !== undefined && candidateElement.getClientRects().length > 0
-          })
+          const fresh = collectDomHits(query).filter(candidate => isHitVisible(candidate.node.parentElement))
           if (fresh.length === 0) return
           const host = scroller ?? document.documentElement
           const hRect = host.getBoundingClientRect()
