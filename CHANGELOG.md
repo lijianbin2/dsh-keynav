@@ -2,13 +2,13 @@
 
 ## Unreleased
 
-- **`Ctrl+F` searches the current conversation.** Opens this panel with the
-  search box focused and searches the loaded conversation text (user, steering
-  and assistant messages) as you type; picking a result — or Enter for the
-  first — returns to the conversation, pages older history in when needed,
-  scrolls the match into view and selects it. Esc returns without jumping.
-  History that is not loaded yet must be scrolled into view first. On Web the
-  default is `Ctrl+Alt+F` because browsers reserve `Ctrl+F`.
+- **`Ctrl+F` searches the current conversation.** Opens a find bar under the
+  composer in this conversation: type a phrase, press Enter to jump to the
+  first match in the loaded text (user, steering and assistant messages),
+  Enter again for the next, Shift+Enter for the previous, Esc closes. Typing
+  alone searches nothing, so IME composition and focus are never interrupted
+  while composing a query; jumping pages older history in when needed. On Web
+  the default is `Ctrl+Alt+F` because browsers reserve `Ctrl+F`.
 
 ## 1.3.2
 

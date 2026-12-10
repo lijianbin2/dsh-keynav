@@ -12,7 +12,7 @@
  *   ↑ / ↓            recall older/newer sent messages while the composer is empty.
  *   Ctrl+M           open DSH's official model selector; the pick is then written
  *                    to the current workspace's other sessions.
- *   Ctrl+F           search the current conversation from this panel, jump to a hit.
+ *   Ctrl+F           open the in-conversation find bar; Enter jumps between matches.
  *
  * The arrow commands declare Desktop defaults only: the shortcut service
  * reserves bare arrow keys for text editing on Web/Linux, so such a default
@@ -32,7 +32,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useSyncExternalStore, useEffect, useRef, useState } = React
+    const { useSyncExternalStore, useEffect, useRef } = React
 
     /** Dictionary namespace owned by this plugin. */
     const NS = 'keynav'
@@ -41,12 +41,19 @@ window.__ModuleLoader__.load({
     /** Stable empty catalog so `useSyncExternalStore` never sees a fresh array. */
     const EMPTY_CATALOG = Object.freeze([])
     /**
-     * Conversation search state, shared by the shortcut and the panel page.
-     * The panel page hosts the input because it stays mounted while the
-     * conversation re-renders; a dock entry loses focus on every such render.
+     * Conversation find-bar state, shared by the shortcut and the dock entry.
+     * The query, hit list and caret live here so dock remounts (the
+     * conversation re-renders around the bar) cannot lose them.
      */
-    const findBarState = { listeners: new Set(), snapshot: Object.freeze({ request: 0, query: '', sessionId: undefined }) }
+    const findBarState = { listeners: new Set(), snapshot: Object.freeze({ open: false, request: 0, query: '', sessionId: undefined, status: '' }) }
     let findFocusHandled = -1
+    let findCaret = [0, 0]
+    let findHighlighted = false
+    let findInputFocus
+    let findHits = []
+    let findHitIndex = -1
+    let findHitQuery = ''
+    let findHitSessionId
     function subscribeFindBar(listener) {
       findBarState.listeners.add(listener)
       return () => { findBarState.listeners.delete(listener) }
@@ -54,15 +61,27 @@ window.__ModuleLoader__.load({
     function findSnapshot() {
       return findBarState.snapshot
     }
+    function setFindBarOpen(open, sessionId) {
+      const previous = findBarState.snapshot
+      findBarState.snapshot = Object.freeze({
+        open,
+        request: previous.request + 1,
+        query: previous.query,
+        sessionId: sessionId === undefined ? previous.sessionId : sessionId,
+        status: open ? '' : previous.status,
+      })
+      for (const listener of findBarState.listeners) listener()
+    }
     function setFindQuery(query) {
       const previous = findBarState.snapshot
       if (previous.query === query) return
-      findBarState.snapshot = Object.freeze({ request: previous.request, query, sessionId: previous.sessionId })
+      findBarState.snapshot = Object.freeze({ open: previous.open, request: previous.request, query, sessionId: previous.sessionId, status: previous.status })
       for (const listener of findBarState.listeners) listener()
     }
-    function requestFindFocus(sessionId) {
+    function setFindStatus(status) {
       const previous = findBarState.snapshot
-      findBarState.snapshot = Object.freeze({ request: previous.request + 1, query: previous.query, sessionId })
+      if (previous.status === status) return
+      findBarState.snapshot = Object.freeze({ open: previous.open, request: previous.request, query: previous.query, sessionId: previous.sessionId, status })
       for (const listener of findBarState.listeners) listener()
     }
 
@@ -107,9 +126,12 @@ window.__ModuleLoader__.load({
       modelHint: 'Ctrl+M 选中模型后，同一选择会写入当前工作区其它未归档会话（含空白新会话），其它工作区和子会话不受影响。',
       sectionSearch: '对话搜索',
       conversationSearch: '搜索当前对话',
-      searchHint: 'Ctrl+F 打开本页并聚焦搜索框；在当前会话已加载的内容中查找，点结果跳到对应消息。未加载的历史需要先在对话里滚动加载出来。',
+      searchHint: 'Ctrl+F 在当前对话下打开查找条：输入关键词后按回车跳到第一处命中，继续按回车下一处，Shift+回车上一处，Esc 关闭。只搜已加载的内容，未加载的历史需先滚出来。',
       findPlaceholder: '搜索当前对话…',
       findNotFound: '无结果',
+      findPrevious: '上一个匹配',
+      findNext: '下一个匹配',
+      findClose: '关闭查找条',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -145,9 +167,12 @@ window.__ModuleLoader__.load({
       modelHint: 'After you pick with Ctrl+M, the same selection is written to this workspace’s other unarchived sessions (including the blank New Session slot); other workspaces and subagents are untouched.',
       sectionSearch: 'Conversation search',
       conversationSearch: 'Search this conversation',
-      searchHint: 'Ctrl+F opens this page and focuses the search box; it searches the current conversation’s loaded content — pick a result to jump to that message. History that is not loaded yet must be scrolled into view in the conversation first.',
+      searchHint: 'Ctrl+F opens a find bar under the composer in this conversation: type a phrase, press Enter to jump to the first match, Enter again for the next, Shift+Enter for the previous, Esc closes. Only loaded content is searched; scroll older history into view first.',
       findPlaceholder: 'Search this conversation…',
       findNotFound: 'No results',
+      findPrevious: 'Previous match',
+      findNext: 'Next match',
+      findClose: 'Close find bar',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -183,9 +208,12 @@ window.__ModuleLoader__.load({
       modelHint: 'Ctrl+M で選ぶと、同じ選択がこのワークスペースの他の未アーカイブ セッション（空白の新規セッションを含む）に書き込まれます。他ワークスペースとサブエージェントは影響を受けません。',
       sectionSearch: '会話検索',
       conversationSearch: 'この会話を検索',
-      searchHint: 'Ctrl+F でこのページを開いて検索欄にフォーカスします。現在の会話で読み込み済みの内容を検索し、結果を選ぶとそのメッセージへ移動します。未読み込みの履歴は先に会話内でスクロールして読み込む必要があります。',
+      searchHint: 'Ctrl+F で現在の会話の下に検索バーを開きます。語句を入力して Enter で最初の一致へ移動し、もう一度 Enter で次へ、Shift+Enter で前へ、Esc で閉じます。読み込み済みの内容のみ検索します。未読み込みの履歴は先にスクロールして表示してください。',
       findPlaceholder: 'この会話を検索…',
       findNotFound: '結果なし',
+      findPrevious: '前の一致',
+      findNext: '次の一致',
+      findClose: '検索バーを閉じる',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -221,9 +249,12 @@ window.__ModuleLoader__.load({
       modelHint: 'Al elegir con Ctrl+M, la misma selección se escribe en las demás sesiones sin archivar de este espacio (incluida la sesión nueva en blanco); otros espacios y subagentes no se afectan.',
       sectionSearch: 'Búsqueda en la conversación',
       conversationSearch: 'Buscar en esta conversación',
-      searchHint: 'Ctrl+F abre esta página y enfoca el cuadro de búsqueda; busca en el contenido cargado de la conversación actual: elige un resultado para saltar a ese mensaje. El historial aún no cargado debe desplazarse a la vista primero en la conversación.',
+      searchHint: 'Ctrl+F abre una barra de búsqueda bajo el compositor en esta conversación: escribe una frase, pulsa Enter para saltar a la primera coincidencia, Enter de nuevo para la siguiente, Shift+Enter para la anterior, Esc cierra. Solo se busca el contenido cargado; desplaza primero el historial antiguo a la vista.',
       findPlaceholder: 'Buscar en esta conversación…',
       findNotFound: 'Sin resultados',
+      findPrevious: 'Anterior',
+      findNext: 'Siguiente',
+      findClose: 'Cerrar búsqueda',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -259,9 +290,12 @@ window.__ModuleLoader__.load({
       modelHint: 'Après un choix avec Ctrl+M, la même sélection est écrite dans les autres sessions non archivées de cet espace (y compris la session vierge) ; les autres espaces et sous-agents ne sont pas concernés.',
       sectionSearch: 'Recherche dans la conversation',
       conversationSearch: 'Rechercher dans cette conversation',
-      searchHint: 'Ctrl+F ouvre cette page et place le focus dans le champ de recherche ; il recherche dans le contenu chargé de la conversation actuelle — choisissez un résultat pour aller à ce message. L’historique non encore chargé doit d’abord être défilé jusqu’à être rendu dans la conversation.',
+      searchHint: 'Ctrl+F ouvre une barre de recherche sous le compositeur dans cette conversation : saisissez une phrase, Entrée pour aller à la première correspondance, Entrée encore pour la suivante, Maj+Entrée pour la précédente, Échap pour fermer. Seul le contenu chargé est recherché ; faites d’abord défiler l’historique ancien jusqu’à l’afficher.',
       findPlaceholder: 'Rechercher dans cette conversation…',
       findNotFound: 'Aucun résultat',
+      findPrevious: 'Précédent',
+      findNext: 'Suivant',
+      findClose: 'Fermer la recherche',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -297,9 +331,12 @@ window.__ModuleLoader__.load({
       modelHint: 'Nach der Auswahl mit Ctrl+M wird dieselbe Auswahl in die anderen nicht archivierten Sitzungen dieses Arbeitsbereichs geschrieben (einschließlich der leeren neuen Sitzung); andere Arbeitsbereiche und Subagenten bleiben unberührt.',
       sectionSearch: 'Suche in der Unterhaltung',
       conversationSearch: 'Diese Unterhaltung durchsuchen',
-      searchHint: 'Ctrl+F öffnet diese Seite und fokussiert das Suchfeld; gesucht wird im geladenen Inhalt der aktuellen Unterhaltung — wählen Sie ein Ergebnis, um zu dieser Nachricht zu springen. Noch nicht geladener Verlauf muss zuerst in der Unterhaltung sichtbar gescrollt werden.',
+      searchHint: 'Ctrl+F öffnet eine Suchleiste unter dem Composer in dieser Unterhaltung: Phrase eingeben und Enter drücken, um zum ersten Treffer zu springen, erneut Enter für den nächsten, Umschalt+Enter für den vorherigen, Esc schließt. Gesucht wird nur im geladenen Inhalt; älteren Verlauf zuerst sichtbar scrollen.',
       findPlaceholder: 'Diese Unterhaltung durchsuchen…',
       findNotFound: 'Keine Treffer',
+      findPrevious: 'Vorheriger Treffer',
+      findNext: 'Nächster Treffer',
+      findClose: 'Suchleiste schließen',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -335,9 +372,12 @@ window.__ModuleLoader__.load({
       modelHint: 'После выбора Ctrl+M тот же выбор записывается в другие неархивные сессии этого пространства (включая пустую новую); другие пространства и субагенты не затрагиваются.',
       sectionSearch: 'Поиск по диалогу',
       conversationSearch: 'Найти в этом диалоге',
-      searchHint: 'Ctrl+F открывает эту страницу и фокусирует поле поиска; поиск идёт по загруженному содержимому текущего диалога — выберите результат, чтобы перейти к сообщению. Незагруженную историю нужно сначала прокрутить в диалоге.',
+      searchHint: 'Ctrl+F открывает панель поиска под полем ввода в этом диалоге: введите фразу и нажмите Enter, чтобы перейти к первому совпадению, Enter ещё раз — к следующему, Shift+Enter — к предыдущему, Esc закрывает. Поиск идёт только по загруженному содержимому; старую историю нужно сначала прокрутить в видимую область.',
       findPlaceholder: 'Найти в этом диалоге…',
       findNotFound: 'Нет совпадений',
+      findPrevious: 'Предыдущее совпадение',
+      findNext: 'Следующее совпадение',
+      findClose: 'Закрыть поиск',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -373,9 +413,12 @@ window.__ModuleLoader__.load({
       modelHint: 'Depois de escolher com Ctrl+M, a mesma seleção é gravada nas outras sessões não arquivadas deste espaço (incluindo a nova sessão vazia); outros espaços e subagentes não são afetados.',
       sectionSearch: 'Pesquisa na conversa',
       conversationSearch: 'Pesquisar nesta conversa',
-      searchHint: 'Ctrl+F abre esta página e foca a caixa de pesquisa; pesquisa no conteúdo carregado da conversa atual — escolha um resultado para saltar para essa mensagem. O histórico ainda não carregado precisa ser rolado até ficar visível na conversa primeiro.',
+      searchHint: 'Ctrl+F abre uma barra de pesquisa sob o compositor nesta conversa: digite uma frase, pressione Enter para saltar para o primeiro resultado, Enter de novo para o próximo, Shift+Enter para o anterior, Esc fecha. Só o conteúdo carregado é pesquisado; role o histórico antigo até ficar visível primeiro.',
       findPlaceholder: 'Pesquisar nesta conversa…',
       findNotFound: 'Sem resultados',
+      findPrevious: 'Anterior',
+      findNext: 'Próximo',
+      findClose: 'Fechar pesquisa',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -907,12 +950,12 @@ window.__ModuleLoader__.load({
      * @param plan - resolved layout and Session id.
      */
     function applySearch(plan) {
-      requestFindFocus(plan.sessionId)
+      setFindBarOpen(true, plan.sessionId)
       if (plan.layout !== undefined && plan.layout !== null) {
         try {
-          plan.layout.selectPanel(PANEL_ID)
+          plan.layout.selectPanel(null)
         } catch (error) {
-          console.error('[keynav] opening the search panel failed:', error)
+          console.error('[keynav] returning to the Conversation failed:', error)
         }
       }
     }
@@ -1016,7 +1059,7 @@ window.__ModuleLoader__.load({
      * @param hit - one searchConversation hit.
      * @param query - the phrase that produced the hit.
      */
-    async function jumpToConversationHit(ctx, hit, query) {
+    async function jumpToConversationHit(ctx, hit, query, keepFindFocus) {
       const layout = ctx.get('layout')
       if (layout !== undefined && layout !== null) {
         try {
@@ -1038,7 +1081,7 @@ window.__ModuleLoader__.load({
       const deadline = Date.now() + 3000
       const visit = () => {
         if (needle === '') {
-          focusSearchComposer(ctx, hit.sessionId)
+          (keepFindFocus ? findInputFocus?.() : focusSearchComposer(ctx, hit.sessionId))
           return
         }
         let found
@@ -1063,7 +1106,7 @@ window.__ModuleLoader__.load({
             requestAnimationFrame(visit)
             return
           }
-          focusSearchComposer(ctx, hit.sessionId)
+          (keepFindFocus ? findInputFocus?.() : focusSearchComposer(ctx, hit.sessionId))
           return
         }
         const element = found.node.parentElement
@@ -1077,10 +1120,11 @@ window.__ModuleLoader__.load({
           const selection = window.getSelection()
           selection?.removeAllRanges()
           selection?.addRange(range)
+          findHighlighted = true
         } catch (error) {
           console.error('[keynav] highlighting the search hit failed:', error)
         }
-        focusSearchComposer(ctx, hit.sessionId)
+        (keepFindFocus ? findInputFocus?.() : focusSearchComposer(ctx, hit.sessionId))
       }
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(visit)
       else visit()
@@ -1382,18 +1426,165 @@ window.__ModuleLoader__.load({
       'color:var(--dsw-alias-label-secondary);}',
       '.kn-unbound{font-size:12px;color:var(--dsw-alias-label-caption);}',
       '.kn-note{margin:0;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-caption);}',
-      '.kn-search-input{width:100%;height:30px;box-sizing:border-box;padding:0 10px;margin:2px 0 4px;',
+    ].join('')
+
+
+    /** Styles for the conversation find bar; rendered together with the bar itself. */
+    const FIND_STYLES = [
+      '.kn-find{display:inline-flex;align-items:center;gap:6px;max-width:100%;box-sizing:border-box;',
+      'color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family);}',
+      '.kn-find-input{width:220px;max-width:42vw;min-width:110px;height:26px;box-sizing:border-box;padding:0 8px;',
       'border:1px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-xs);',
       'background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);',
       'font-family:var(--dsw-font-family);font-size:13px;line-height:1.4;outline:none;}',
-      '.kn-search-input:focus{border-color:var(--dsw-alias-state-business-primary);}',
-      '.kn-search-results{display:flex;flex-direction:column;gap:2px;max-height:320px;overflow-y:auto;}',
-      '.kn-search-result{box-sizing:border-box;width:100%;padding:6px 8px;text-align:left;cursor:pointer;',
-      'border:1px solid transparent;border-radius:var(--dsw-radius-xs);background:transparent;',
-      'color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-family);font-size:12px;line-height:1.5;}',
-      '.kn-search-result:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);}',
+      '.kn-find-input:focus{border-color:var(--dsw-alias-state-business-primary);}',
+      '.kn-find-btn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;box-sizing:border-box;',
+      'padding:0 5px;border:1px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-xs);',
+      'background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);',
+      'font-family:var(--dsw-font-family);font-size:12px;line-height:1;cursor:pointer;}',
+      '.kn-find-btn:hover{color:var(--dsw-alias-label-primary);}',
+      '.kn-find-note{font-size:12px;line-height:1.4;color:var(--dsw-alias-label-caption);white-space:nowrap;}',
     ].join('')
 
+    /**
+     * In-conversation find bar hosted in the composer dock. Typing only
+     * records the query; searching happens on Enter (or the arrow buttons),
+     * so page selection changes never interrupt typing or IME composition.
+     * Hits come from the loaded chat projection and jumping reuses
+     * jumpToConversationHit, which pages older history in when needed.
+     * @param props - slot runtime props, including locale `t` and the injected search faces.
+     */
+    function FindBar(props) {
+      const t = props.t
+      const bar = useSyncExternalStore(subscribeFindBar, findSnapshot)
+      const inputRef = useRef(null)
+
+      useEffect(() => {
+        const mine = () => {
+          const element = inputRef.current
+          if (element !== null && element !== undefined) {
+            element.focus()
+            try {
+              element.setSelectionRange(findCaret[0], findCaret[1])
+            } catch {
+              // Caret restore is best-effort.
+            }
+          }
+        }
+        findInputFocus = mine
+        return () => {
+          if (findInputFocus === mine) findInputFocus = undefined
+        }
+      }, [])
+
+      useEffect(() => {
+        if (!bar.open) return
+        const element = inputRef.current
+        if (element === null || element === undefined) return
+        if (findFocusHandled !== bar.request) {
+          findFocusHandled = bar.request
+          element.focus()
+          element.select()
+        } else if (document.activeElement !== element) {
+          element.focus()
+          try {
+            element.setSelectionRange(findCaret[0], findCaret[1])
+          } catch {
+            // Caret restore is best-effort.
+          }
+        }
+      }, [bar.open, bar.request])
+
+      if (!bar.open) return null
+
+      const go = (backward) => {
+        const query = bar.query
+        if (query.trim() === '') {
+          setFindStatus('')
+          return
+        }
+        if (findHitQuery !== query || findHitSessionId !== bar.sessionId) {
+          findHits = props.hunt ? props.hunt(query) : []
+          findHitQuery = query
+          findHitSessionId = bar.sessionId
+          findHitIndex = -1
+        }
+        if (findHits.length === 0) {
+          setFindStatus(t('findNotFound'))
+          return
+        }
+        findHitIndex = backward
+          ? (findHitIndex <= 0 ? findHits.length - 1 : findHitIndex - 1)
+          : (findHitIndex + 1) % findHits.length
+        setFindStatus(String(findHitIndex + 1) + '/' + String(findHits.length))
+        if (props.jump) props.jump(findHits[findHitIndex], query)
+      }
+      const close = () => {
+        setFindBarOpen(false)
+        if (findHighlighted) {
+          findHighlighted = false
+          try {
+            window.getSelection()?.removeAllRanges()
+          } catch {
+            // Nothing to clear; closing still proceeds.
+          }
+        }
+        if (props.refocusComposer) props.refocusComposer()
+      }
+
+      return h('span', { className: 'kn-find' },
+        h('style', null, FIND_STYLES),
+        h('input', {
+          ref: inputRef,
+          className: 'kn-find-input',
+          type: 'text',
+          value: bar.query,
+          placeholder: t('findPlaceholder'),
+          'aria-label': t('conversationSearch'),
+          onChange: (event) => {
+            const text = event.target.value
+            findCaret = [event.target.selectionStart ?? text.length, event.target.selectionEnd ?? text.length]
+            setFindQuery(text)
+            findHitQuery = ''
+            findHitIndex = -1
+            setFindStatus('')
+          },
+          onKeyDown: (event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              event.stopPropagation()
+              go(event.shiftKey === true)
+            } else if (event.key === 'Escape') {
+              event.preventDefault()
+              event.stopPropagation()
+              close()
+            }
+          },
+        }),
+        bar.status !== '' ? h('span', { className: 'kn-find-note' }, bar.status) : null,
+        h('button', {
+          type: 'button',
+          className: 'kn-find-btn',
+          'aria-label': t('findPrevious'),
+          title: t('findPrevious'),
+          onClick: () => go(true),
+        }, '↑'),
+        h('button', {
+          type: 'button',
+          className: 'kn-find-btn',
+          'aria-label': t('findNext'),
+          title: t('findNext'),
+          onClick: () => go(false),
+        }, '↓'),
+        h('button', {
+          type: 'button',
+          className: 'kn-find-btn',
+          'aria-label': t('findClose'),
+          title: t('findClose'),
+          onClick: close,
+        }, '×'),
+        )
+    }
 
     /**
      * Sidebar row icon: an arrow-key cap.
@@ -1446,32 +1637,6 @@ window.__ModuleLoader__.load({
       const fixedCatalog = props.fixedCatalog
       const entries = useSyncExternalStore(catalog.subscribe, catalog.getSnapshot)
       const fixedEntries = useSyncExternalStore(fixedCatalog.subscribe, fixedCatalog.getSnapshot)
-      const find = useSyncExternalStore(props.subscribeFind, props.findSnapshot)
-      const searchInputRef = useRef(null)
-      const [results, setResults] = useState([])
-      const [searched, setSearched] = useState(false)
-      useEffect(() => {
-        if (findFocusHandled !== find.request) {
-          findFocusHandled = find.request
-          const element = searchInputRef.current
-          if (element !== null && element !== undefined) {
-            element.focus()
-            element.select()
-          }
-        }
-      }, [find.request])
-      useEffect(() => {
-        if (find.query.trim() === '') {
-          setResults([])
-          setSearched(false)
-          return undefined
-        }
-        const timer = setTimeout(() => {
-          setResults(props.searchConversation ? props.searchConversation(find.query) : [])
-          setSearched(true)
-        }, 250)
-        return () => clearTimeout(timer)
-      }, [find.query, find.sessionId])
 
       const keycaps = (id) => {
         const entry = entries.find(candidate => candidate.id === id)
@@ -1501,36 +1666,8 @@ window.__ModuleLoader__.load({
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionSearch')),
               row(CONVERSATION_SEARCH, 'conversationSearch'),
-              h('input', {
-                ref: searchInputRef,
-                className: 'kn-search-input',
-                type: 'text',
-                value: find.query,
-                placeholder: t('findPlaceholder'),
-                'aria-label': t('conversationSearch'),
-                onChange: (event) => props.setFindQuery(event.target.value),
-                onKeyDown: (event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    if (results.length > 0) props.jumpToHit(results[0], find.query)
-                  } else if (event.key === 'Escape') {
-                    event.preventDefault()
-                    props.leaveSearch()
-                  }
-                },
-              }),
-              find.query.trim() !== '' && searched && results.length === 0
-                ? h('p', { className: 'kn-note' }, t('findNotFound'))
-                : null,
-              results.length > 0
-                ? h('div', { className: 'kn-search-results' }, results.map((hit, index) => h('button', {
-                  key: hit.key + ':' + index,
-                  type: 'button',
-                  className: 'kn-search-result',
-                  onClick: () => props.jumpToHit(hit, find.query),
-                }, hit.snippet)))
-                : null,
               h('p', { className: 'kn-note' }, t('searchHint'))),
+
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionPanels')),
               row(PANEL_PREVIOUS, 'panelPrevious'),
@@ -1595,15 +1732,7 @@ window.__ModuleLoader__.load({
           name: 'main',
           key: PANEL_ID,
           locale: NS,
-          inject: () => ({
-            catalog, fixedCatalog,
-            subscribeFind: subscribeFindBar,
-            findSnapshot,
-            setFindQuery,
-            searchConversation: (query) => searchConversation(ctx, findBarState.snapshot.sessionId ?? currentSession(ctx)?.id, query),
-            jumpToHit: (hit, query) => { void jumpToConversationHit(ctx, hit, query) },
-            leaveSearch: () => leaveSearch(ctx),
-          }),
+          inject: () => ({ catalog, fixedCatalog }),
         }, KeyNavPage)), 'keynav: panel page')
 
         ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
@@ -1613,6 +1742,17 @@ window.__ModuleLoader__.load({
           label: () => t('panel'),
           locale: NS,
         }, PanelIcon)), 'keynav: sidebar entry')
+        ctx.effect(() => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+          name: 'conversation.composer.dock',
+          id: 'keynav-find',
+          order: 2,
+          locale: NS,
+          inject: () => ({
+            hunt: (query) => searchConversation(ctx, findBarState.snapshot.sessionId ?? currentSession(ctx)?.id, query),
+            jump: (hit, query) => { void jumpToConversationHit(ctx, hit, query, true) },
+            refocusComposer: () => focusSearchComposer(ctx, findBarState.snapshot.sessionId),
+          }),
+        }, FindBar)), 'keynav: conversation find bar')
         ctx.inject(['shortcuts', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiConversation', 'inputTriggers'], (scope) => {
           const messageMemory = new Map()
           const modelCleanups = new Set()
