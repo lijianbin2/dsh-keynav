@@ -16,17 +16,17 @@
 
 所以顺序是：**推仓库 → 更新清单条目 → 等索引重建**。
 
-## 当前发布状态（2026-12-09）
+## 当前发布状态（2026-12-12）
 
 | 项 | 状态 |
 | --- | --- |
-| 版本 | **1.3.2**（`Ctrl+M` 选中的模型同步到当前工作区全部会话，含已在该模型会话的跳过与分批写入） |
-| npm | **1.3.2 已由 GitHub Actions 可信发布**：`dist-tags.latest = 1.3.2`，tarball 200（36.4 kB），带 **SLSA provenance**（`https://registry.npmjs.org/-/npm/v1/attestations/dsh-keynav@1.3.2`） |
+| 版本 | **1.3.3**（新增 `Ctrl+F` 对话内查找：回车在已渲染内容中跳转，折叠分组不计入） |
+| npm | **1.3.3 已由 GitHub Actions 可信发布**：`dist-tags.latest = 1.3.3`，tarball 已核对，带 **SLSA provenance**（`https://registry.npmjs.org/-/npm/v1/attestations/dsh-keynav@1.3.3`） |
 | 安装方式 | `dsh plugin add dsh-keynav`（npm）、`dsh plugin add git+https://github.com/lijianbin2/dsh-keynav.git`（源码），或网页端本地目录安装 |
-| GitHub Release | **v1.3.2**（触发可信发布）；之后每次 Release 都会自动发 npm |
-| 可信发布 | **已配置并验证**（1.3.1、1.3.2 均由它发布）：Trusted Publisher = GitHub Actions（owner `lijianbin2`、repo `dsh-keynav`、workflow `publish.yml`，配置 id `a0074a7e-ccfb-45b3-8256-0c675b906159`），无 token、无验证码，自动生成 provenance |
-| awesome-dsh-plugin 条目 | PR #20316、#21148 已合并（1.3.0 描述）；**新 PR #22087 待合并**，把描述更新到 1.3.2（补 `Ctrl+M` 同步到工作区全部会话） |
-| DSH Plugin Market（realguan） | 已收录；下一次每日重建会读到仓库与 npm 上的 1.3.2 |
+| GitHub Release | **v1.3.3**（触发可信发布）；之后每次 Release 都会自动发 npm |
+| 可信发布 | **已配置并验证**（1.3.1 起均由它发布）：Trusted Publisher = GitHub Actions（owner `lijianbin2`、repo `dsh-keynav`、workflow `publish.yml`，配置 id `a0074a7e-ccfb-45b3-8256-0c675b906159`），无 token、无验证码，自动生成 provenance |
+| awesome-dsh-plugin 条目 | PR #20316、#21148、#22087 均已合并（条目为 1.3.2 描述）；**新 PR #22518 待合并**，把描述更新到 1.3.3（补 `Ctrl+F` 对话查找） |
+| DSH Plugin Market（realguan） | 已收录；下一次每日重建会读到仓库与 npm 上的 1.3.3 |
 | dsh-plugin-catalog / dshfind | 只收 npm 包，npm 已发布，下次同步应能命中 |
 
 ## 已经就绪的东西
