@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.4
+
+- **Fix: the plugin loads again on DSH 0.3.0.** The previous `engines.dsh`
+  range ended before `0.3.0-0`, so the upgraded host refused the whole
+  bundle and the sidebar entry vanished. The range now also admits
+  `0.3.0-rc.1` and later 0.3.x releases; every interface this plugin uses
+  (shortcuts, layout panels, sessions, model selection, input triggers,
+  composer dock) is unchanged there.
+
 ## 1.3.3
 
 - **`Ctrl+F` searches the current conversation.** Opens a find bar under the
