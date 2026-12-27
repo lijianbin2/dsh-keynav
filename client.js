@@ -138,7 +138,7 @@ window.__ModuleLoader__.load({
       findClose: '关闭查找条',
       sessionMessagePrevious: '上一个绿点对话（未读）',
       sessionMessageNext: '下一个绿点对话（未读）',
-      messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。若输入法吞掉单独 Shift，可用 Ctrl+Shift+↑/↓（在输入框内仍保留选字）。',
+      messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -182,7 +182,7 @@ window.__ModuleLoader__.load({
       findClose: 'Close find bar',
       sessionMessagePrevious: 'Previous green-dot conversation (unread)',
       sessionMessageNext: 'Next green-dot conversation (unread)',
-      messageSessionHint: 'Shift+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends. These are fixed local keys and cannot be rebound. If the IME swallows bare Shift, Ctrl+Shift+Up/Down works too.',
+      messageSessionHint: 'Shift+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends, from either the panel or the conversation area. Fixed local keys; cannot be rebound.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -226,7 +226,7 @@ window.__ModuleLoader__.load({
       findClose: '検索バーを閉じる',
       sessionMessagePrevious: '緑ドットの前の会話（未読）',
       sessionMessageNext: '緑ドットの次の会話（未読）',
-      messageSessionHint: 'Shift+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。 这是固定のローカルキーで変更できません。 IME が単独 Shift を吸収する場合は Ctrl+Shift+↑/↓ も使えます。',
+      messageSessionHint: 'Shift+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。固定のローカルキーで変更できません。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -270,7 +270,7 @@ window.__ModuleLoader__.load({
       findClose: 'Cerrar búsqueda',
       sessionMessagePrevious: 'Anterior conversación con punto verde (no leída)',
       sessionMessageNext: 'Siguiente conversación con punto verde (no leída)',
-      messageSessionHint: 'Shift+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, volviendo a empezar en los extremos. Son teclas locales fijas y no se pueden reasignar. Si el IME consume Shift solo, también sirve Ctrl+Shift+↑/↓.',
+      messageSessionHint: 'Shift+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, en ambos sentidos y desde cualquier área. Teclas locales fijas, no reasignables.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -314,7 +314,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fermer la recherche',
       sessionMessagePrevious: 'Conversation précédente avec point vert (non lue)',
       sessionMessageNext: 'Conversation suivante avec point vert (non lue)',
-      messageSessionHint: 'Shift+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités. Ce sont des touches locales fixes, non réassignables. Si le clavier absorbe Maj seul, Ctrl+Maj+↑/↓ fonctionne aussi.',
+      messageSessionHint: 'Maj+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités. Touches locales fixes, non réassignables.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -358,7 +358,7 @@ window.__ModuleLoader__.load({
       findClose: 'Suchleiste schließen',
       sessionMessagePrevious: 'Vorherige Unterhaltung mit grünem Punkt (ungelesen)',
       sessionMessageNext: 'Nächste Unterhaltung mit grünem Punkt (ungelesen)',
-      messageSessionHint: 'Shift+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn. Dies sind feste lokale Tasten ohne Neubelegung. Wenn die Tastatur Umschalt allein schluckt, gehen auch Strg+Umschalt+↑/↓.',
+      messageSessionHint: 'Umschalt+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn. Feste lokale Tasten ohne Neubelegung.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -402,7 +402,7 @@ window.__ModuleLoader__.load({
       findClose: 'Закрыть поиск',
       sessionMessagePrevious: 'Предыдущий диалог с зелёной точкой (непрочитанный)',
       sessionMessageNext: 'Следующий диалог с зелёной точкой (непрочитанный)',
-      messageSessionHint: 'Shift+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах. Это фиксированные локальные клавиши без переназначения. Если IME поглащает один Shift, работает и Ctrl+Shift+↑/↓.',
+      messageSessionHint: 'Shift+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах. Фиксированные локальные клавиши без переназначения.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -446,7 +446,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fechar pesquisa',
       sessionMessagePrevious: 'Conversa anterior com ponto verde (não lida)',
       sessionMessageNext: 'Próxima conversa com ponto verde (não lida)',
-      messageSessionHint: 'Shift+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades. São teclas locais fixas e não podem ser reatribuídas. Se o IME absorber Shift sozinho, Ctrl+Shift+↑/↓ também funciona.',
+      messageSessionHint: 'Shift+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades. Teclas locais fixas, sem reatribuição.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -2219,21 +2219,16 @@ window.__ModuleLoader__.load({
 
           // Shift+Up/Down jump between green-dot unread conversations in
           // this workspace. Fixed local keys so the host shortcut bridge and
-          // Ctrl+Alt AltGraph behavior never interfere; Ctrl+Shift+arrows
-          // remain free for native text selection in input fields.
+          // Ctrl+Alt AltGraph behavior never interfere.
           scope.effect(() => {
             const onKeyDown = (event) => {
               const down = event.key === 'ArrowDown' || event.code === 'ArrowDown'
               const up = event.key === 'ArrowUp' || event.code === 'ArrowUp'
               if (!down && !up) return
-              if (!event.shiftKey || event.altKey || event.metaKey) return
+              if (!event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
               if (event.repeat) return
               const target = event.target
               if (target instanceof Element && target.closest('.xterm') !== null) return
-              // Bare Shift+arrows jump even from the composer; Ctrl+Shift+arrows
-              // remain free for native text selection inside input fields.
-              if (event.ctrlKey && target instanceof Element
-                && target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null) return
               if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
               if (!jumpToGreenDotRow(down ? 1 : -1)) return
               event.preventDefault()
