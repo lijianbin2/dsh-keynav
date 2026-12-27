@@ -713,16 +713,17 @@ window.__ModuleLoader__.load({
      */
     function planMessageSession(ctx, delta) {
       const workspace = ctx.get('uiWorkspace')
-      if (workspace === undefined) return undefined
+      if (workspace === undefined) { setGreenJumpDiag('no uiWorkspace'); return undefined }
       const current = currentSession(ctx)
       const sequence = messageSessionSequence(ctx, current === undefined ? undefined : current.id)
-      if (sequence === undefined || sequence.length === 0) return undefined
+      if (sequence === undefined || sequence.length === 0) { setGreenJumpDiag('green list empty'); return undefined }
       const at = current === undefined ? -1 : sequence.indexOf(current.id)
       const next = at < 0
         ? sequence[delta > 0 ? 0 : sequence.length - 1]
         : sequence[(at + delta + sequence.length) % sequence.length]
-      if (next === undefined) return undefined
-      if (current !== undefined && next === current.id) return undefined
+      if (next === undefined) { setGreenJumpDiag('no next'); return undefined }
+      if (current !== undefined && next === current.id) { setGreenJumpDiag('already on ' + next); return undefined }
+      setGreenJumpDiag('open ' + next)
       return { workspace, id: next }
     }
 
@@ -2263,9 +2264,11 @@ window.__ModuleLoader__.load({
           // fields and terminals keep native Shift+arrow text selection.
           scope.effect(() => {
             const onKeyDown = (event) => {
+              if (!event.repeat) setGreenJumpDiag('')
               if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 const el = event.target instanceof Element ? event.target : null
-                setGreenJumpDiag('key=' + event.key + ' code=' + event.code
+                const diag = greenJumpDiag.snapshot.text
+                if (diag === '') setGreenJumpDiag('key=' + event.key + ' code=' + event.code
                   + ' shift=' + event.shiftKey + ' ctrl=' + event.ctrlKey + ' alt=' + event.altKey
                   + ' repeat=' + event.repeat + ' target=' + (el === null ? 'null' : el.tagName))
               }
