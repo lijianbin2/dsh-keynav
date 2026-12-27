@@ -40,6 +40,18 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'keynav'
     /** Stable empty catalog so `useSyncExternalStore` never sees a fresh array. */
     const EMPTY_CATALOG = Object.freeze([])
+    /** Temporary diagnostic line for the green-dot jump, shown on the panel. */
+    const greenJumpDiag = { listeners: new Set(), snapshot: Object.freeze({ text: '' }) }
+    function setGreenJumpDiag(text) {
+      greenJumpDiag.snapshot = Object.freeze({ text })
+      for (const listener of greenJumpDiag.listeners) listener()
+    }
+    function subscribeGreenJumpDiag(listener) {
+      greenJumpDiag.listeners.add(listener)
+      return () => { greenJumpDiag.listeners.delete(listener) }
+    }
+    function greenJumpSnapshot() { return greenJumpDiag.snapshot }
+
     /**
      * Conversation find-bar state, shared by the shortcut and the dock entry.
      * The query, hit list and caret live here so dock remounts (the
@@ -669,20 +681,27 @@ window.__ModuleLoader__.load({
       const uiSession = ctx.get('uiSession')
       const status = uiSession === undefined || uiSession === null ? undefined : uiSession.sessionStatus
       const snapshot = status === undefined || status === null ? undefined : status.getSnapshot()
-      if (snapshot === undefined || snapshot === null) return []
-      return sequence.filter(id => {
-        const entry = typeof snapshot.get === 'function' ? snapshot.get(id) : snapshot[id]
+      let unreadInStatus = 0
+      let domDots = 0
+      const result = sequence.filter(id => {
+        const entry = snapshot === undefined || snapshot === null ? undefined
+          : (typeof snapshot.get === 'function' ? snapshot.get(id) : snapshot[id])
         if (entry !== undefined && entry !== null
-          && entry.completionUnread === true && entry.completionFailed !== true) return true
+          && entry.completionUnread === true && entry.completionFailed !== true) {
+          unreadInStatus += 1
+          return true
+        }
         // DOM fallback: the sidebar renders each unread row's green dot as
         // StateDot[data-state="done"] inside [data-row-key="session:<id>"].
-        // Reading it also covers unread states that arrived without a status
-        // table update in this scope.
         const row = document.querySelector('[data-row-key="session:' + id + '"]')
-        return row !== null
+        const dot = row !== null
           && row.querySelector('[data-state="done"]') !== null
           && row.querySelector('[data-state="error"]') === null
+        if (dot) domDots += 1
+        return dot
       })
+      setGreenJumpDiag('绿点: ' + result.length + ' (状态表 ' + unreadInStatus + ', DOM ' + domDots + ')')
+      return result
     }
 
     /**
@@ -2019,6 +2038,7 @@ window.__ModuleLoader__.load({
       const fixedCatalog = props.fixedCatalog
       const entries = useSyncExternalStore(catalog.subscribe, catalog.getSnapshot)
       const fixedEntries = useSyncExternalStore(fixedCatalog.subscribe, fixedCatalog.getSnapshot)
+      const greenDiag = useSyncExternalStore(subscribeGreenJumpDiag, greenJumpSnapshot)
 
       const keycaps = (id) => {
         const entry = entries.find(candidate => candidate.id === id)
@@ -2068,7 +2088,8 @@ window.__ModuleLoader__.load({
                   ['Alt', 'End'].map((key, index) => h('kbd', { key: `${key}-${index}`, className: 'kn-kbd' }, key)))),
               row(SESSION_MESSAGE_PREVIOUS, 'sessionMessagePrevious'),
               row(SESSION_MESSAGE_NEXT, 'sessionMessageNext'),
-              h('p', { className: 'kn-note' }, t('messageSessionHint'))),
+              h('p', { className: 'kn-note' }, t('messageSessionHint')),
+              greenDiag.text !== '' ? h('p', { className: 'kn-note' }, greenDiag.text) : null),
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionInput')),
               row(FOCUS_INPUT, 'focusInput')),
