@@ -2218,9 +2218,9 @@ window.__ModuleLoader__.load({
           })
 
           // Shift+Up/Down jump between green-dot unread conversations in
-          // this workspace. A fixed local listener (same mechanism as
-          // Alt+Home/End) avoids the host shortcut bridge entirely; editable
-          // fields and terminals keep native Shift+arrow text selection.
+          // this workspace. Fixed local keys so the host shortcut bridge and
+          // Ctrl+Alt AltGraph behavior never interfere; Ctrl+Shift+arrows
+          // remain free for native text selection in input fields.
           scope.effect(() => {
             const onKeyDown = (event) => {
               const down = event.key === 'ArrowDown' || event.code === 'ArrowDown'
@@ -2238,6 +2238,27 @@ window.__ModuleLoader__.load({
               if (!jumpToGreenDotRow(down ? 1 : -1)) return
               event.preventDefault()
               event.stopImmediatePropagation()
+            }
+            window.addEventListener('keydown', onKeyDown, true)
+            return () => { window.removeEventListener('keydown', onKeyDown, true) }
+          }, 'keynav: green-dot session jumps')
+
+          // Alt+Home / Alt+End jump to the first or last Session of the current
+          // workspace. DSH reserves Home/End nowhere in its catalog (they are not
+          // physical codes there), so the plugin owns these two keys.
+          scope.effect(() => {
+            const onKeyDown = (event) => {
+              if (event.key !== 'Home' && event.key !== 'End') return
+              if (!event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return
+              if (event.isComposing || event.repeat) return
+              const target = event.target
+              if (target instanceof Element && target.closest('.xterm') !== null) return
+              if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
+              const plan = planSessionEdge(scope, event.key === 'Home' ? 'first' : 'last')
+              if (plan === undefined) return
+              event.preventDefault()
+              event.stopPropagation()
+              if (!plan.same) applySession(plan)
             }
             window.addEventListener('keydown', onKeyDown, true)
             return () => { window.removeEventListener('keydown', onKeyDown, true) }
