@@ -2264,13 +2264,17 @@ window.__ModuleLoader__.load({
           // mechanism as Alt+Home/End) makes the chord work regardless.
           scope.effect(() => {
             const onKeyDown = (event) => {
-              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+              const down = event.key === 'ArrowDown' || event.code === 'ArrowDown'
+              const up = event.key === 'ArrowUp' || event.code === 'ArrowUp'
+              if (!down && !up) return
               if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) return
-              if (event.isComposing || event.repeat) return
+              // AltGraph on Windows marks the event as composing; do not skip
+              // it, or the very chord this listener exists for is discarded.
+              if (event.repeat) return
               const target = event.target
               if (target instanceof Element && target.closest('.xterm') !== null) return
               if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
-              const plan = planMessageSession(scope, event.key === 'ArrowDown' ? 1 : -1)
+              const plan = planMessageSession(scope, down ? 1 : -1)
               if (plan === undefined) return
               event.preventDefault()
               event.stopImmediatePropagation()
