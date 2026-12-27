@@ -19,7 +19,7 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | --- | --- | --- |
 | `Ctrl + ↑` / `Ctrl + ↓` | unbound by default | Moves the selection inside the **plugin area**: the sidebar's panel rows in their row order, with the Conversation as the first stop. Wraps at both ends. |
 | `Alt + ↑` / `Alt + ↓` | unbound by default | Moves through the **sessions of the current workspace** — never across workspaces. One Session per press, wrapping inside that workspace. |
-| `Ctrl + Alt + ↑` / `Ctrl + Alt + ↓` | `Ctrl + Alt + ↑` / `Ctrl + Alt + ↓` | Steps through the **conversations with a green unread dot** in the current workspace, wrapping at both ends. |
+| `Shift + ↑` / `Shift + ↓` | same fixed local keys | Steps through the **conversations with a green unread dot** in the current workspace, wrapping at both ends. Fixed keys (not rebindable); input fields and terminals keep native Shift+arrow selection. |
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
 | `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft; the pick is then written to every other unarchived Session of the current workspace. |
