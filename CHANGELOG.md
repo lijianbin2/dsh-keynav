@@ -10,7 +10,8 @@
   sessions are skipped. Served by a fixed local keydown listener (like
   Alt+Home/End) because `Ctrl+Alt` chords are swallowed as AltGraph on
   Windows; the `Ctrl+Shift` alias avoids IMEs that consume bare Shift.
-  Editable fields and terminals keep native Shift+arrow text selection.
+  Editable fields keep native Ctrl+Shift+arrow text selection; terminals are
+  left alone.
 
 ## 1.3.4
 

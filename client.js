@@ -138,7 +138,7 @@ window.__ModuleLoader__.load({
       findClose: '关闭查找条',
       sessionMessagePrevious: '上一个绿点对话（未读）',
       sessionMessageNext: '下一个绿点对话（未读）',
-      messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环。 这是固定的本地按键，不能改绑。 若输入法吞掉单独 Shift，可用 Ctrl+Shift+↑/↓。',
+      messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。若输入法吞掉单独 Shift，可用 Ctrl+Shift+↑/↓（在输入框内仍保留选字）。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -2229,10 +2229,11 @@ window.__ModuleLoader__.load({
               if (!event.shiftKey || event.altKey || event.metaKey) return
               if (event.repeat) return
               const target = event.target
-              if (target instanceof Element && (
-                target.closest('.xterm') !== null
-                || target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null
-              )) return
+              if (target instanceof Element && target.closest('.xterm') !== null) return
+              // Bare Shift+arrows jump even from the composer; Ctrl+Shift+arrows
+              // remain free for native text selection inside input fields.
+              if (event.ctrlKey && target instanceof Element
+                && target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null) return
               if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
               if (!jumpToGreenDotRow(down ? 1 : -1)) return
               event.preventDefault()
