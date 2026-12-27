@@ -2,14 +2,15 @@
 
 ## Unreleased
 
-- **`Shift+↑` / `Shift+↓` jump between conversations with a green unread
-  dot.** They step only through Sessions of the current workspace whose
-  `uiSession.sessionStatus.completionUnread` is set (the sidebar's green
-  `state="done"` dot, also read from DOM as a fallback), in sidebar order,
-  wrapping at both ends; failed red dots and non-unread sessions are skipped.
-  Served by a fixed local keydown listener (like Alt+Home/End) because
-  `Ctrl+Alt` chords are swallowed as AltGraph on Windows; editable fields
-  and terminals keep native Shift+arrow text selection.
+- **`Shift+↑` / `Shift+↓` (and `Ctrl+Shift+↑` / `↓`) jump between conversations
+  with a green unread dot.** They step only through Sessions of the current
+  workspace whose `uiSession.sessionStatus.completionUnread` is set (the
+  sidebar's green `state="done"` dot, also read from DOM as a fallback), in
+  sidebar order, wrapping at both ends; failed red dots and non-unread
+  sessions are skipped. Served by a fixed local keydown listener (like
+  Alt+Home/End) because `Ctrl+Alt` chords are swallowed as AltGraph on
+  Windows; the `Ctrl+Shift` alias avoids IMEs that consume bare Shift.
+  Editable fields and terminals keep native Shift+arrow text selection.
 
 ## 1.3.4
 

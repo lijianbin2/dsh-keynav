@@ -40,17 +40,6 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'keynav'
     /** Stable empty catalog so `useSyncExternalStore` never sees a fresh array. */
     const EMPTY_CATALOG = Object.freeze([])
-    /** Temporary diagnostic line for the green-dot jump, shown on the panel. */
-    const greenJumpDiag = { listeners: new Set(), snapshot: Object.freeze({ text: '' }) }
-    function setGreenJumpDiag(text) {
-      greenJumpDiag.snapshot = Object.freeze({ text })
-      for (const listener of greenJumpDiag.listeners) listener()
-    }
-    function subscribeGreenJumpDiag(listener) {
-      greenJumpDiag.listeners.add(listener)
-      return () => { greenJumpDiag.listeners.delete(listener) }
-    }
-    function greenJumpSnapshot() { return greenJumpDiag.snapshot }
 
     /**
      * Conversation find-bar state, shared by the shortcut and the dock entry.
@@ -149,7 +138,7 @@ window.__ModuleLoader__.load({
       findClose: '关闭查找条',
       sessionMessagePrevious: '上一个绿点对话（未读）',
       sessionMessageNext: '下一个绿点对话（未读）',
-      messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环。 这是固定的本地按键，不能改绑。',
+      messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环。 这是固定的本地按键，不能改绑。 若输入法吞掉单独 Shift，可用 Ctrl+Shift+↑/↓。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -193,7 +182,7 @@ window.__ModuleLoader__.load({
       findClose: 'Close find bar',
       sessionMessagePrevious: 'Previous green-dot conversation (unread)',
       sessionMessageNext: 'Next green-dot conversation (unread)',
-      messageSessionHint: 'Shift+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends. These are fixed local keys and cannot be rebound.',
+      messageSessionHint: 'Shift+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends. These are fixed local keys and cannot be rebound. If the IME swallows bare Shift, Ctrl+Shift+Up/Down works too.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -237,7 +226,7 @@ window.__ModuleLoader__.load({
       findClose: '検索バーを閉じる',
       sessionMessagePrevious: '緑ドットの前の会話（未読）',
       sessionMessageNext: '緑ドットの次の会話（未読）',
-      messageSessionHint: 'Shift+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。 这是固定のローカルキーで変更できません。',
+      messageSessionHint: 'Shift+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。 这是固定のローカルキーで変更できません。 IME が単独 Shift を吸収する場合は Ctrl+Shift+↑/↓ も使えます。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -281,7 +270,7 @@ window.__ModuleLoader__.load({
       findClose: 'Cerrar búsqueda',
       sessionMessagePrevious: 'Anterior conversación con punto verde (no leída)',
       sessionMessageNext: 'Siguiente conversación con punto verde (no leída)',
-      messageSessionHint: 'Shift+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, volviendo a empezar en los extremos. Son teclas locales fijas y no se pueden reasignar.',
+      messageSessionHint: 'Shift+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, volviendo a empezar en los extremos. Son teclas locales fijas y no se pueden reasignar. Si el IME consume Shift solo, también sirve Ctrl+Shift+↑/↓.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -325,7 +314,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fermer la recherche',
       sessionMessagePrevious: 'Conversation précédente avec point vert (non lue)',
       sessionMessageNext: 'Conversation suivante avec point vert (non lue)',
-      messageSessionHint: 'Shift+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités. Ce sont des touches locales fixes, non réassignables.',
+      messageSessionHint: 'Shift+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités. Ce sont des touches locales fixes, non réassignables. Si le clavier absorbe Maj seul, Ctrl+Maj+↑/↓ fonctionne aussi.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -369,7 +358,7 @@ window.__ModuleLoader__.load({
       findClose: 'Suchleiste schließen',
       sessionMessagePrevious: 'Vorherige Unterhaltung mit grünem Punkt (ungelesen)',
       sessionMessageNext: 'Nächste Unterhaltung mit grünem Punkt (ungelesen)',
-      messageSessionHint: 'Shift+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn. Dies sind feste lokale Tasten ohne Neubelegung.',
+      messageSessionHint: 'Shift+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn. Dies sind feste lokale Tasten ohne Neubelegung. Wenn die Tastatur Umschalt allein schluckt, gehen auch Strg+Umschalt+↑/↓.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -413,7 +402,7 @@ window.__ModuleLoader__.load({
       findClose: 'Закрыть поиск',
       sessionMessagePrevious: 'Предыдущий диалог с зелёной точкой (непрочитанный)',
       sessionMessageNext: 'Следующий диалог с зелёной точкой (непрочитанный)',
-      messageSessionHint: 'Shift+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах. Это фиксированные локальные клавиши без переназначения.',
+      messageSessionHint: 'Shift+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах. Это фиксированные локальные клавиши без переназначения. Если IME поглащает один Shift, работает и Ctrl+Shift+↑/↓.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -457,7 +446,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fechar pesquisa',
       sessionMessagePrevious: 'Conversa anterior com ponto verde (não lida)',
       sessionMessageNext: 'Próxima conversa com ponto verde (não lida)',
-      messageSessionHint: 'Shift+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades. São teclas locais fixas e não podem ser reatribuídas.',
+      messageSessionHint: 'Shift+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades. São teclas locais fixas e não podem ser reatribuídas. Se o IME absorber Shift sozinho, Ctrl+Shift+↑/↓ também funciona.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -679,27 +668,18 @@ window.__ModuleLoader__.load({
       const uiSession = ctx.get('uiSession')
       const status = uiSession === undefined || uiSession === null ? undefined : uiSession.sessionStatus
       const snapshot = status === undefined || status === null ? undefined : status.getSnapshot()
-      let unreadInStatus = 0
-      let domDots = 0
-      const result = sequence.filter(id => {
+      return sequence.filter(id => {
         const entry = snapshot === undefined || snapshot === null ? undefined
           : (typeof snapshot.get === 'function' ? snapshot.get(id) : snapshot[id])
         if (entry !== undefined && entry !== null
-          && entry.completionUnread === true && entry.completionFailed !== true) {
-          unreadInStatus += 1
-          return true
-        }
+          && entry.completionUnread === true && entry.completionFailed !== true) return true
         // DOM fallback: the sidebar renders each unread row's green dot as
         // StateDot[data-state="done"] inside [data-row-key="session:<id>"].
         const row = document.querySelector('[data-row-key="session:' + id + '"]')
-        const dot = row !== null
+        return row !== null
           && row.querySelector('[data-state="done"]') !== null
           && row.querySelector('[data-state="error"]') === null
-        if (dot) domDots += 1
-        return dot
       })
-      setGreenJumpDiag('绿点: ' + result.length + ' (状态表 ' + unreadInStatus + ', DOM ' + domDots + ')')
-      return result
     }
 
     /**
@@ -713,17 +693,16 @@ window.__ModuleLoader__.load({
      */
     function planMessageSession(ctx, delta) {
       const workspace = ctx.get('uiWorkspace')
-      if (workspace === undefined) { setGreenJumpDiag('no uiWorkspace'); return undefined }
+      if (workspace === undefined) return undefined
       const current = currentSession(ctx)
       const sequence = messageSessionSequence(ctx, current === undefined ? undefined : current.id)
-      if (sequence === undefined || sequence.length === 0) { setGreenJumpDiag('green list empty'); return undefined }
+      if (sequence === undefined || sequence.length === 0) return undefined
       const at = current === undefined ? -1 : sequence.indexOf(current.id)
       const next = at < 0
         ? sequence[delta > 0 ? 0 : sequence.length - 1]
         : sequence[(at + delta + sequence.length) % sequence.length]
-      if (next === undefined) { setGreenJumpDiag('no next'); return undefined }
-      if (current !== undefined && next === current.id) { setGreenJumpDiag('already on ' + next); return undefined }
-      setGreenJumpDiag('open ' + next)
+      if (next === undefined) return undefined
+      if (current !== undefined && next === current.id) return undefined
       return { workspace, id: next }
     }
 
@@ -2037,7 +2016,6 @@ window.__ModuleLoader__.load({
       const fixedCatalog = props.fixedCatalog
       const entries = useSyncExternalStore(catalog.subscribe, catalog.getSnapshot)
       const fixedEntries = useSyncExternalStore(fixedCatalog.subscribe, fixedCatalog.getSnapshot)
-      const greenDiag = useSyncExternalStore(subscribeGreenJumpDiag, greenJumpSnapshot)
 
       const keycaps = (id) => {
         const entry = entries.find(candidate => candidate.id === id)
@@ -2093,8 +2071,7 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'kn-label' }, t('sessionMessageNext')),
                 h('span', { className: 'kn-keys' },
                   ['Shift', '↓'].map((key, index) => h('kbd', { key: `${key}-${index}`, className: 'kn-kbd' }, key)))),
-              h('p', { className: 'kn-note' }, t('messageSessionHint')),
-              greenDiag.text !== '' ? h('p', { className: 'kn-note' }, greenDiag.text) : null),
+              h('p', { className: 'kn-note' }, t('messageSessionHint'))),
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionInput')),
               row(FOCUS_INPUT, 'focusInput')),
@@ -2264,58 +2241,22 @@ window.__ModuleLoader__.load({
           // fields and terminals keep native Shift+arrow text selection.
           scope.effect(() => {
             const onKeyDown = (event) => {
-              if (!event.repeat) setGreenJumpDiag('')
-              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                const el = event.target instanceof Element ? event.target : null
-                const diag = greenJumpDiag.snapshot.text
-                if (diag === '') setGreenJumpDiag('key=' + event.key + ' code=' + event.code
-                  + ' shift=' + event.shiftKey + ' ctrl=' + event.ctrlKey + ' alt=' + event.altKey
-                  + ' repeat=' + event.repeat + ' target=' + (el === null ? 'null' : el.tagName))
-              }
               const down = event.key === 'ArrowDown' || event.code === 'ArrowDown'
               const up = event.key === 'ArrowUp' || event.code === 'ArrowUp'
               if (!down && !up) return
-              if (!event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
+              if (!event.shiftKey || event.altKey || event.metaKey) return
               if (event.repeat) return
               const target = event.target
               if (target instanceof Element && (
                 target.closest('.xterm') !== null
                 || target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null
-              )) { setGreenJumpDiag('stand aside: editable/terminal'); return }
-              if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) {
-                setGreenJumpDiag('stand aside: modal')
-                return
-              }
+              )) return
+              if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
               const plan = planMessageSession(scope, down ? 1 : -1)
-              if (plan === undefined) {
-                const shown = greenJumpDiag.snapshot.text
-                setGreenJumpDiag((shown.includes('绿点:') ? shown : 'no plan') + ' → ' + (down ? 'down' : 'up'))
-                return
-              }
+              if (plan === undefined) return
               event.preventDefault()
               event.stopImmediatePropagation()
               applySession(plan)
-            }
-            window.addEventListener('keydown', onKeyDown, true)
-            return () => { window.removeEventListener('keydown', onKeyDown, true) }
-          }, 'keynav: green-dot session jumps')
-
-          // Alt+Home / Alt+End jump to the first or last Session of the current
-          // workspace. DSH reserves Home/End nowhere in its catalog (they are not
-          // physical codes there), so the plugin owns these two keys.
-          scope.effect(() => {
-            const onKeyDown = (event) => {
-              if (event.key !== 'Home' && event.key !== 'End') return
-              if (!event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return
-              if (event.isComposing || event.repeat) return
-              const target = event.target
-              if (target instanceof Element && target.closest('.xterm') !== null) return
-              if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
-              const plan = planSessionEdge(scope, event.key === 'Home' ? 'first' : 'last')
-              if (plan === undefined) return
-              event.preventDefault()
-              event.stopPropagation()
-              if (!plan.same) applySession(plan)
             }
             window.addEventListener('keydown', onKeyDown, true)
             return () => { window.removeEventListener('keydown', onKeyDown, true) }
