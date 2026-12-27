@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **`Ctrl+Alt+↑` / `Ctrl+Alt+↓` jump between conversations with messages.**
+  They step only through non-blank Sessions of the current workspace,
+  skipping the blank New Session slot and wrapping at both ends; from a
+  blank page the first forward press opens the newest conversation and the
+  first backward press the oldest. Both are editable commands listed in
+  the panel's Session card.
+
 ## 1.3.4
 
 - **Fix: the plugin loads again on DSH 0.3.0.** The previous `engines.dsh`

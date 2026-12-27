@@ -19,6 +19,7 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | --- | --- | --- |
 | `Ctrl + ↑` / `Ctrl + ↓` | unbound by default | Moves the selection inside the **plugin area**: the sidebar's panel rows in their row order, with the Conversation as the first stop. Wraps at both ends. |
 | `Alt + ↑` / `Alt + ↓` | unbound by default | Moves through the **sessions of the current workspace** — never across workspaces. One Session per press, wrapping inside that workspace. |
+| `Ctrl + Alt + ↑` / `Ctrl + Alt + ↓` | `Ctrl + Alt + ↑` / `Ctrl + Alt + ↓` | Steps through the **conversations with messages** in the current workspace, skipping the blank New Session slot and wrapping at both ends. |
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
 | `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft; the pick is then written to every other unarchived Session of the current workspace. |
@@ -27,7 +28,7 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | `Alt + End` | `Alt + End` | Jumps to the **last** Session of that list. |
 | `Ctrl + Alt + D` (Windows, system-wide) | same | Shows or hides the DSH desktop window, even while another application has focus. Registered by the Host half, not by the shortcut catalog. |
 
-On macOS `Ctrl` is `Cmd` (`primary`). The seven editable commands appear in
+On macOS `Ctrl` is `Cmd` (`primary`). The nine editable commands appear in
 **Settings → General → Keyboard shortcuts**, where they can be rebound, cleared,
 or restored; the plugin's panel shows their effective keycaps. Message-history
 `↑`/`↓` are fixed local input and appear as read-only rows, because the shortcut

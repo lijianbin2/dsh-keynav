@@ -98,6 +98,8 @@ window.__ModuleLoader__.load({
     const MESSAGE_NEXT = 'keynav.message.next'
     const MODEL_SELECT = 'keynav.model.select'
     const CONVERSATION_SEARCH = 'keynav.conversation.search'
+    const SESSION_MESSAGE_PREVIOUS = 'keynav.session.message.previous'
+    const SESSION_MESSAGE_NEXT = 'keynav.session.message.next'
 
     const zh = {
       panel: '键盘导航',
@@ -135,6 +137,9 @@ window.__ModuleLoader__.load({
       findPrevious: '上一个匹配',
       findNext: '下一个匹配',
       findClose: '关闭查找条',
+      sessionMessagePrevious: '上一条有消息的对话',
+      sessionMessageNext: '下一条有消息的对话',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ 只在当前工作区里有消息的对话之间跳转，跳过空白「新会话」，到两端循环；Web 端默认是 Ctrl+Alt+↑/↓。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -176,6 +181,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Previous match',
       findNext: 'Next match',
       findClose: 'Close find bar',
+      sessionMessagePrevious: 'Previous conversation with messages',
+      sessionMessageNext: 'Next conversation with messages',
+      messageSessionHint: 'Ctrl+Alt+Up/Down step only through conversations with messages in the current workspace, skipping the blank New Session slot and wrapping at both ends.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -217,6 +225,9 @@ window.__ModuleLoader__.load({
       findPrevious: '前の一致',
       findNext: '次の一致',
       findClose: '検索バーを閉じる',
+      sessionMessagePrevious: 'メッセージのある前の会話',
+      sessionMessageNext: 'メッセージのある次の会話',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ は現在のワークスペースでメッセージのある会話だけを移動し、空白の「新規セッション」を飛ばして両端でループします。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -258,6 +269,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Anterior',
       findNext: 'Siguiente',
       findClose: 'Cerrar búsqueda',
+      sessionMessagePrevious: 'Anterior conversación con mensajes',
+      sessionMessageNext: 'Siguiente conversación con mensajes',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ recorre solo las conversaciones con mensajes del espacio actual, omite la sesión nueva en blanco y vuelve a empezar en los extremos.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -299,6 +313,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Précédent',
       findNext: 'Suivant',
       findClose: 'Fermer la recherche',
+      sessionMessagePrevious: 'Conversation avec messages précédente',
+      sessionMessageNext: 'Conversation avec messages suivante',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ parcourt uniquement les conversations contenant des messages dans cet espace, en ignorant la session vierge et en bouclant aux extrémités.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -340,6 +357,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Vorheriger Treffer',
       findNext: 'Nächster Treffer',
       findClose: 'Suchleiste schließen',
+      sessionMessagePrevious: 'Vorherige Unterhaltung mit Nachrichten',
+      sessionMessageNext: 'Nächste Unterhaltung mit Nachrichten',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ wechselt nur zwischen Unterhaltungen mit Nachrichten im aktuellen Arbeitsbereich, überspringt die leere neue Sitzung und beginnt an den Enden von vorn.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -381,6 +401,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Предыдущее совпадение',
       findNext: 'Следующее совпадение',
       findClose: 'Закрыть поиск',
+      sessionMessagePrevious: 'Предыдущий диалог с сообщениями',
+      sessionMessageNext: 'Следующий диалог с сообщениями',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ переходит только между диалогами с сообщениями в текущем пространстве, пропуская пустую новую сессию и зацикливаясь на концах.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -422,6 +445,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Anterior',
       findNext: 'Próximo',
       findClose: 'Fechar pesquisa',
+      sessionMessagePrevious: 'Conversa anterior com mensagens',
+      sessionMessageNext: 'Próxima conversa com mensagens',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ navega apenas entre conversas com mensagens no espaço atual, ignorando a nova sessão vazia e voltando ao início nas extremidades.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -619,6 +645,52 @@ window.__ModuleLoader__.load({
       if (sequence === undefined || sequence.length === 0) return undefined
       // Nothing is presented — for example the open conversation was archived:
       // enter that workspace's list from the side the arrow points at.
+      const at = current === undefined ? -1 : sequence.indexOf(current.id)
+      const next = at < 0
+        ? sequence[delta > 0 ? 0 : sequence.length - 1]
+        : sequence[(at + delta + sequence.length) % sequence.length]
+      if (next === undefined) return undefined
+      if (current !== undefined && next === current.id) return undefined
+      return { workspace, id: next }
+    }
+
+    /**
+     * The current workspace's sessions that actually carry messages: the
+     * same sidebar order as workspaceSequence but with every blank "New
+     * Session" slot removed.
+     * @param ctx - the browser context the plugin runs on.
+     * @param anchorId - the presented Session, if any.
+     * @returns ordered non-blank Session ids.
+     */
+    function messageSessionSequence(ctx, anchorId) {
+      const sequence = workspaceSequence(ctx, anchorId)
+      if (sequence === undefined) return undefined
+      const sessions = ctx.get('sessions')
+      const snapshot = sessions === undefined || sessions === null ? undefined : sessions.list.getSnapshot()
+      const byId = snapshot === undefined || snapshot === null || snapshot.byId === undefined || snapshot.byId === null
+        ? {}
+        : snapshot.byId
+      return sequence.filter(id => {
+        const row = byId[id]
+        return row !== undefined && row !== null && row.blank !== true
+      })
+    }
+
+    /**
+     * Resolve the previous/next conversation with messages in the current
+     * workspace, wrapping at both ends. From a blank New Session page the
+     * first forward press goes to the newest conversation, and the first
+     * backward press to the oldest.
+     * @param ctx - the browser context the plugin runs on.
+     * @param delta - +1 for next, -1 for previous.
+     * @returns the workspace service and target id, or undefined.
+     */
+    function planMessageSession(ctx, delta) {
+      const workspace = ctx.get('uiWorkspace')
+      if (workspace === undefined) return undefined
+      const current = currentSession(ctx)
+      const sequence = messageSessionSequence(ctx, current === undefined ? undefined : current.id)
+      if (sequence === undefined || sequence.length === 0) return undefined
       const at = current === undefined ? -1 : sequence.indexOf(current.id)
       const next = at < 0
         ? sequence[delta > 0 ? 0 : sequence.length - 1]
@@ -1985,7 +2057,9 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'kn-label' }, t('sessionLast')),
                 h('span', { className: 'kn-keys' },
                   ['Alt', 'End'].map((key, index) => h('kbd', { key: `${key}-${index}`, className: 'kn-kbd' }, key)))),
-              h('p', { className: 'kn-note' }, t('firstLastNote'))),
+              row(SESSION_MESSAGE_PREVIOUS, 'sessionMessagePrevious'),
+              row(SESSION_MESSAGE_NEXT, 'sessionMessageNext'),
+              h('p', { className: 'kn-note' }, t('messageSessionHint'))),
             h('section', { className: 'kn-card' },
               h('h2', { className: 'kn-card-title' }, t('sectionInput')),
               row(FOCUS_INPUT, 'focusInput')),
@@ -2113,6 +2187,27 @@ window.__ModuleLoader__.load({
           register(SESSION_NEXT, 'sessionNext', ['next session', 'session area down'],
             arrows('ArrowDown', ['alt']), () => {
               const target = planSession(scope, 1)
+              return target === undefined ? undefined : { run: () => { applySession(target) } }
+            })
+
+          // Step only through conversations that carry messages (skip blank
+          // New Session slots) within the current workspace.
+          const messageArrows = (code, modifiers) => ({
+            'desktop:macos': { code, modifiers },
+            'desktop:windows': { code, modifiers },
+            'web:macos': { code, modifiers },
+            'web:windows': { code, modifiers },
+          })
+          register(SESSION_MESSAGE_PREVIOUS, 'sessionMessagePrevious',
+            ['previous conversation with messages', 'previous non-empty session'],
+            messageArrows('ArrowUp', ['primary', 'alt']), () => {
+              const target = planMessageSession(scope, -1)
+              return target === undefined ? undefined : { run: () => { applySession(target) } }
+            })
+          register(SESSION_MESSAGE_NEXT, 'sessionMessageNext',
+            ['next conversation with messages', 'next non-empty session'],
+            messageArrows('ArrowDown', ['primary', 'alt']), () => {
+              const target = planMessageSession(scope, 1)
               return target === undefined ? undefined : { run: () => { applySession(target) } }
             })
           register(FOCUS_INPUT, 'focusInput', ['focus input', 'focus composer'], {
