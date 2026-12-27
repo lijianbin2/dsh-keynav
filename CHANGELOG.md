@@ -2,12 +2,12 @@
 
 ## Unreleased
 
-- **`Ctrl+Alt+↑` / `Ctrl+Alt+↓` jump between conversations with messages.**
-  They step only through non-blank Sessions of the current workspace,
-  skipping the blank New Session slot and wrapping at both ends; from a
-  blank page the first forward press opens the newest conversation and the
-  first backward press the oldest. Both are editable commands listed in
-  the panel's Session card.
+- **`Ctrl+Alt+↑` / `Ctrl+Alt+↓` jump between conversations with a green unread
+  dot.** They step only through Sessions of the current workspace whose
+  `uiSession.sessionStatus.completionUnread` is set (the sidebar's green
+  `state="done"` dot), in sidebar order, wrapping at both ends; failed red
+  dots and non-unread sessions are skipped. Both are editable commands listed
+  in the panel's Session card.
 
 ## 1.3.4
 

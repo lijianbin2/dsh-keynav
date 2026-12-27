@@ -137,9 +137,9 @@ window.__ModuleLoader__.load({
       findPrevious: '上一个匹配',
       findNext: '下一个匹配',
       findClose: '关闭查找条',
-      sessionMessagePrevious: '上一条有消息的对话',
-      sessionMessageNext: '下一条有消息的对话',
-      messageSessionHint: 'Ctrl+Alt+↑/↓ 只在当前工作区里有消息的对话之间跳转，跳过空白「新会话」，到两端循环；Web 端默认是 Ctrl+Alt+↑/↓。',
+      sessionMessagePrevious: '上一个绿点对话（未读）',
+      sessionMessageNext: '下一个绿点对话（未读）',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -181,9 +181,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Previous match',
       findNext: 'Next match',
       findClose: 'Close find bar',
-      sessionMessagePrevious: 'Previous conversation with messages',
-      sessionMessageNext: 'Next conversation with messages',
-      messageSessionHint: 'Ctrl+Alt+Up/Down step only through conversations with messages in the current workspace, skipping the blank New Session slot and wrapping at both ends.',
+      sessionMessagePrevious: 'Previous green-dot conversation (unread)',
+      sessionMessageNext: 'Next green-dot conversation (unread)',
+      messageSessionHint: 'Ctrl+Alt+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -225,9 +225,9 @@ window.__ModuleLoader__.load({
       findPrevious: '前の一致',
       findNext: '次の一致',
       findClose: '検索バーを閉じる',
-      sessionMessagePrevious: 'メッセージのある前の会話',
-      sessionMessageNext: 'メッセージのある次の会話',
-      messageSessionHint: 'Ctrl+Alt+↑/↓ は現在のワークスペースでメッセージのある会話だけを移動し、空白の「新規セッション」を飛ばして両端でループします。',
+      sessionMessagePrevious: '緑ドットの前の会話（未読）',
+      sessionMessageNext: '緑ドットの次の会話（未読）',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -269,9 +269,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Anterior',
       findNext: 'Siguiente',
       findClose: 'Cerrar búsqueda',
-      sessionMessagePrevious: 'Anterior conversación con mensajes',
-      sessionMessageNext: 'Siguiente conversación con mensajes',
-      messageSessionHint: 'Ctrl+Alt+↑/↓ recorre solo las conversaciones con mensajes del espacio actual, omite la sesión nueva en blanco y vuelve a empezar en los extremos.',
+      sessionMessagePrevious: 'Anterior conversación con punto verde (no leída)',
+      sessionMessageNext: 'Siguiente conversación con punto verde (no leída)',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, volviendo a empezar en los extremos.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -313,9 +313,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Précédent',
       findNext: 'Suivant',
       findClose: 'Fermer la recherche',
-      sessionMessagePrevious: 'Conversation avec messages précédente',
-      sessionMessageNext: 'Conversation avec messages suivante',
-      messageSessionHint: 'Ctrl+Alt+↑/↓ parcourt uniquement les conversations contenant des messages dans cet espace, en ignorant la session vierge et en bouclant aux extrémités.',
+      sessionMessagePrevious: 'Conversation précédente avec point vert (non lue)',
+      sessionMessageNext: 'Conversation suivante avec point vert (non lue)',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -357,9 +357,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Vorheriger Treffer',
       findNext: 'Nächster Treffer',
       findClose: 'Suchleiste schließen',
-      sessionMessagePrevious: 'Vorherige Unterhaltung mit Nachrichten',
-      sessionMessageNext: 'Nächste Unterhaltung mit Nachrichten',
-      messageSessionHint: 'Ctrl+Alt+↑/↓ wechselt nur zwischen Unterhaltungen mit Nachrichten im aktuellen Arbeitsbereich, überspringt die leere neue Sitzung und beginnt an den Enden von vorn.',
+      sessionMessagePrevious: 'Vorherige Unterhaltung mit grünem Punkt (ungelesen)',
+      sessionMessageNext: 'Nächste Unterhaltung mit grünem Punkt (ungelesen)',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -401,9 +401,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Предыдущее совпадение',
       findNext: 'Следующее совпадение',
       findClose: 'Закрыть поиск',
-      sessionMessagePrevious: 'Предыдущий диалог с сообщениями',
-      sessionMessageNext: 'Следующий диалог с сообщениями',
-      messageSessionHint: 'Ctrl+Alt+↑/↓ переходит только между диалогами с сообщениями в текущем пространстве, пропуская пустую новую сессию и зацикливаясь на концах.',
+      sessionMessagePrevious: 'Предыдущий диалог с зелёной точкой (непрочитанный)',
+      sessionMessageNext: 'Следующий диалог с зелёной точкой (непрочитанный)',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -445,9 +445,9 @@ window.__ModuleLoader__.load({
       findPrevious: 'Anterior',
       findNext: 'Próximo',
       findClose: 'Fechar pesquisa',
-      sessionMessagePrevious: 'Conversa anterior com mensagens',
-      sessionMessageNext: 'Próxima conversa com mensagens',
-      messageSessionHint: 'Ctrl+Alt+↑/↓ navega apenas entre conversas com mensagens no espaço atual, ignorando a nova sessão vazia e voltando ao início nas extremidades.',
+      sessionMessagePrevious: 'Conversa anterior com ponto verde (não lida)',
+      sessionMessageNext: 'Próxima conversa com ponto verde (não lida)',
+      messageSessionHint: 'Ctrl+Alt+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -655,24 +655,25 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The current workspace's sessions that actually carry messages: the
-     * same sidebar order as workspaceSequence but with every blank "New
-     * Session" slot removed.
+     * The current workspace's sessions that carry a green dot: an unread
+     * completion reminder (uiSession.sessionStatus.completionUnread, rendered
+     * by the sidebar's StateDot as state="done"). Failed unread completions
+     * show a red dot instead and are left out.
      * @param ctx - the browser context the plugin runs on.
      * @param anchorId - the presented Session, if any.
-     * @returns ordered non-blank Session ids.
+     * @returns ordered ids of unread sessions in the workspace.
      */
     function messageSessionSequence(ctx, anchorId) {
       const sequence = workspaceSequence(ctx, anchorId)
-      if (sequence === undefined) return undefined
-      const sessions = ctx.get('sessions')
-      const snapshot = sessions === undefined || sessions === null ? undefined : sessions.list.getSnapshot()
-      const byId = snapshot === undefined || snapshot === null || snapshot.byId === undefined || snapshot.byId === null
-        ? {}
-        : snapshot.byId
+      if (sequence === undefined) return []
+      const uiSession = ctx.get('uiSession')
+      const status = uiSession === undefined || uiSession === null ? undefined : uiSession.sessionStatus
+      const snapshot = status === undefined || status === null ? undefined : status.getSnapshot()
+      if (snapshot === undefined || snapshot === null) return []
       return sequence.filter(id => {
-        const row = byId[id]
-        return row !== undefined && row !== null && row.blank !== true
+        const entry = typeof snapshot.get === 'function' ? snapshot.get(id) : snapshot[id]
+        return entry !== undefined && entry !== null
+          && entry.completionUnread === true && entry.completionFailed !== true
       })
     }
 
@@ -2126,7 +2127,7 @@ window.__ModuleLoader__.load({
             refocusComposer: () => focusSearchComposer(ctx, findBarState.snapshot.sessionId),
           }),
         }, FindBar)), 'keynav: conversation find bar')
-        ctx.inject(['shortcuts', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiConversation', 'inputTriggers'], (scope) => {
+        ctx.inject(['shortcuts', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiConversation', 'inputTriggers', 'uiSession'], (scope) => {
           const messageMemory = new Map()
           const modelCleanups = new Set()
           scope.effect(() => () => {
@@ -2190,8 +2191,8 @@ window.__ModuleLoader__.load({
               return target === undefined ? undefined : { run: () => { applySession(target) } }
             })
 
-          // Step only through conversations that carry messages (skip blank
-          // New Session slots) within the current workspace.
+          // Step only through sessions with the green unread dot within the
+          // current workspace (uiSession.sessionStatus.completionUnread).
           const messageArrows = (code, modifiers) => ({
             'desktop:macos': { code, modifiers },
             'desktop:windows': { code, modifiers },
