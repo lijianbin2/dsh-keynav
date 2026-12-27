@@ -2,12 +2,12 @@
 
 ## Unreleased
 
-- **`Ctrl+Alt+↑` / `Ctrl+Alt+↓` jump between conversations with a green unread
+- **`Ctrl+Shift+↑` / `Ctrl+Shift+↓` jump between conversations with a green unread
   dot.** They step only through Sessions of the current workspace whose
   `uiSession.sessionStatus.completionUnread` is set (the sidebar's green
-  `state="done"` dot), in sidebar order, wrapping at both ends; failed red
-  dots and non-unread sessions are skipped. Both are editable commands listed
-  in the panel's Session card.
+  `state="done"` dot, also read from DOM as a fallback), in sidebar order,
+  wrapping at both ends; failed red dots and non-unread sessions are skipped.
+  Both are editable commands listed in the panel's Session card.
 
 ## 1.3.4
 
