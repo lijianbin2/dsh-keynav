@@ -2263,6 +2263,12 @@ window.__ModuleLoader__.load({
           // fields and terminals keep native Shift+arrow text selection.
           scope.effect(() => {
             const onKeyDown = (event) => {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                const el = event.target instanceof Element ? event.target : null
+                setGreenJumpDiag('key=' + event.key + ' code=' + event.code
+                  + ' shift=' + event.shiftKey + ' ctrl=' + event.ctrlKey + ' alt=' + event.altKey
+                  + ' repeat=' + event.repeat + ' target=' + (el === null ? 'null' : el.tagName))
+              }
               const down = event.key === 'ArrowDown' || event.code === 'ArrowDown'
               const up = event.key === 'ArrowUp' || event.code === 'ArrowUp'
               if (!down && !up) return
@@ -2272,10 +2278,17 @@ window.__ModuleLoader__.load({
               if (target instanceof Element && (
                 target.closest('.xterm') !== null
                 || target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null
-              )) return
-              if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
+              )) { setGreenJumpDiag('stand aside: editable/terminal'); return }
+              if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) {
+                setGreenJumpDiag('stand aside: modal')
+                return
+              }
               const plan = planMessageSession(scope, down ? 1 : -1)
-              if (plan === undefined) return
+              if (plan === undefined) {
+                const shown = greenJumpDiag.snapshot.text
+                setGreenJumpDiag((shown.includes('绿点:') ? shown : 'no plan') + ' → ' + (down ? 'down' : 'up'))
+                return
+              }
               event.preventDefault()
               event.stopImmediatePropagation()
               applySession(plan)
