@@ -654,56 +654,38 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The current workspace's sessions that carry a green dot: an unread
-     * completion reminder (uiSession.sessionStatus.completionUnread, rendered
-     * by the sidebar's StateDot as state="done"). Failed unread completions
-     * show a red dot instead and are left out.
-     * @param ctx - the browser context the plugin runs on.
-     * @param anchorId - the presented Session, if any.
-     * @returns ordered ids of unread sessions in the workspace.
+     * Green-dot session rows as rendered in the sidebar: a row carrying the
+     * unread completion dot ([data-state="done"]) but not the failed red dot.
+     * @returns the row elements in DOM order.
      */
-    function messageSessionSequence(ctx, anchorId) {
-      const sequence = workspaceSequence(ctx, anchorId)
-      if (sequence === undefined) return []
-      const uiSession = ctx.get('uiSession')
-      const status = uiSession === undefined || uiSession === null ? undefined : uiSession.sessionStatus
-      const snapshot = status === undefined || status === null ? undefined : status.getSnapshot()
-      return sequence.filter(id => {
-        const entry = snapshot === undefined || snapshot === null ? undefined
-          : (typeof snapshot.get === 'function' ? snapshot.get(id) : snapshot[id])
-        if (entry !== undefined && entry !== null
-          && entry.completionUnread === true && entry.completionFailed !== true) return true
-        // DOM fallback: the sidebar renders each unread row's green dot as
-        // StateDot[data-state="done"] inside [data-row-key="session:<id>"].
-        const row = document.querySelector('[data-row-key="session:' + id + '"]')
-        return row !== null
-          && row.querySelector('[data-state="done"]') !== null
-          && row.querySelector('[data-state="error"]') === null
-      })
+    function greenDotRows() {
+      if (typeof document === 'undefined') return []
+      return [...document.querySelectorAll('[data-row-key^="session:"]')].filter(row =>
+        row.querySelector('[data-state="done"]') !== null
+        && row.querySelector('[data-state="error"]') === null)
     }
 
     /**
-     * Resolve the previous/next conversation with messages in the current
-     * workspace, wrapping at both ends. From a blank New Session page the
-     * first forward press goes to the newest conversation, and the first
-     * backward press to the oldest.
-     * @param ctx - the browser context the plugin runs on.
-     * @param delta - +1 for next, -1 for previous.
-     * @returns the workspace service and target id, or undefined.
+     * Click the previous/next green-dot row in the sidebar. Clicking the row
+     * uses the host's own open handler, so no service, projection, or scope
+     * dependency can break this jump; it is exactly what a user click does.
+     * @param delta - +1 for down, -1 for up.
+     * @returns true when a row was clicked.
      */
-    function planMessageSession(ctx, delta) {
-      const workspace = ctx.get('uiWorkspace')
-      if (workspace === undefined) return undefined
-      const current = currentSession(ctx)
-      const sequence = messageSessionSequence(ctx, current === undefined ? undefined : current.id)
-      if (sequence === undefined || sequence.length === 0) return undefined
-      const at = current === undefined ? -1 : sequence.indexOf(current.id)
+    function jumpToGreenDotRow(delta) {
+      const rows = greenDotRows()
+      if (rows.length === 0) return false
+      const selected = document.querySelector('[data-row-key^="session:"][aria-selected="true"]')
+      const currentId = selected === null ? undefined : selected.getAttribute('data-row-key')
+      const ids = rows.map(row => row.getAttribute('data-row-key'))
+      let at = currentId === undefined || currentId === null ? -1 : ids.indexOf(currentId)
       const next = at < 0
-        ? sequence[delta > 0 ? 0 : sequence.length - 1]
-        : sequence[(at + delta + sequence.length) % sequence.length]
-      if (next === undefined) return undefined
-      if (current !== undefined && next === current.id) return undefined
-      return { workspace, id: next }
+        ? (delta > 0 ? 0 : rows.length - 1)
+        : (at + delta + rows.length) % rows.length
+      const row = rows[next]
+      if (row === undefined) return false
+      row.click()
+      return true
     }
 
     /**
@@ -2138,7 +2120,7 @@ window.__ModuleLoader__.load({
             refocusComposer: () => focusSearchComposer(ctx, findBarState.snapshot.sessionId),
           }),
         }, FindBar)), 'keynav: conversation find bar')
-        ctx.inject(['shortcuts', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiConversation', 'inputTriggers', 'uiSession'], (scope) => {
+        ctx.inject(['shortcuts', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiConversation', 'inputTriggers'], (scope) => {
           const messageMemory = new Map()
           const modelCleanups = new Set()
           scope.effect(() => () => {
@@ -2252,11 +2234,9 @@ window.__ModuleLoader__.load({
                 || target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null
               )) return
               if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
-              const plan = planMessageSession(scope, down ? 1 : -1)
-              if (plan === undefined) return
+              if (!jumpToGreenDotRow(down ? 1 : -1)) return
               event.preventDefault()
               event.stopImmediatePropagation()
-              applySession(plan)
             }
             window.addEventListener('keydown', onKeyDown, true)
             return () => { window.removeEventListener('keydown', onKeyDown, true) }
