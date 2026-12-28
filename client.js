@@ -141,7 +141,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。',
       sectionQuestion: '提问选项',
       questionPick: '选择第 N 个回答',
-      questionHint: 'DSH 提问时按数字 1~9 直接选对应回答（单选会自动提交，多选可连续按多个数字再点提交）；输入框内打字不受影响。这是固定本地按键。',
+      questionHint: 'DSH 提问时按数字 1~N 直接选对应选项（单选自动提交，多选可连续按）；按 N+1 聚焦自定义回答输入框，之后正常打字即可。输入框内打字不受影响。这是固定本地按键。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -188,7 +188,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends, from either the panel or the conversation area. Fixed local keys; cannot be rebound.',
       sectionQuestion: 'Question options',
       questionPick: 'Pick answer N',
-      questionHint: 'When DSH asks a question, press 1-9 to pick the matching answer (single-select submits automatically; multi-select keeps toggling until you submit). Typing digits in inputs is unaffected. Fixed local keys.',
+      questionHint: 'When DSH asks a question, press 1-N to pick the matching option (single-select submits automatically, multi-select toggles); press N+1 to focus the custom answer field, then type normally. Digits typed inside inputs are unaffected. Fixed local keys.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -235,7 +235,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。固定のローカルキーで変更できません。',
       sectionQuestion: '質問の選択肢',
       questionPick: '第 N 番の回答を選ぶ',
-      questionHint: 'DSH が質問したら数字 1〜9 で該当の回答を選択できます（単一選択は自動送信、複数選択は送信まで切り替え）。入力欄への数字入力には影響しません。',
+      questionHint: 'DSH の質問では 1〜N で該当の選択肢を選び（単一選択は自動送信）、N+1 で自由回答欄にフォーカスしてから普通に入力できます。入力欄内の数字入力はそのままです。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -282,7 +282,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, en ambos sentidos y desde cualquier área. Teclas locales fijas, no reasignables.',
       sectionQuestion: 'Opciones de pregunta',
       questionPick: 'Elegir respuesta N',
-      questionHint: 'Cuando DSH pregunta, pulsa 1-9 para elegir la respuesta correspondiente (selección única se envía sola; múltiple alterna hasta enviar). Escribir números en campos no se ve afectado.',
+      questionHint: 'Cuando DSH pregunta, pulsa 1-N para elegir la opción correspondiente (selección única se envía sola, múltiple alterna) y N+1 para enfocar el campo de respuesta libre. Escribir dentro del campo no se intercepta.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -329,7 +329,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Maj+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités. Touches locales fixes, non réassignables.',
       sectionQuestion: 'Options de question',
       questionPick: 'Choisir la réponse N',
-      questionHint: 'Quand DSH pose une question, appuyez sur 1-9 pour choisir la réponse correspondante (choix unique envoyé automatiquement, choix multiple bascule jusqu’à l’envoi). La saisie dans les champs reste intacte.',
+      questionHint: 'Quand DSH pose une question, 1-N choisit l’option correspondante (choix unique envoyé automatiquement, multiple bascule) et N+1 place le focus sur le champ de réponse libre. La saisie dans les champs reste intacte.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -376,7 +376,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Umschalt+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn. Feste lokale Tasten ohne Neubelegung.',
       sectionQuestion: 'Fragenoptionen',
       questionPick: 'Antwort N wählen',
-      questionHint: 'Wenn DSH eine Frage stellt, wählen Sie mit 1-9 die passende Antwort (Einzelauswahl wird automatisch gesendet, Mehrfachauswahl bleibt bis zum Senden umschaltbar). Ziffern in Eingabefeldern bleiben unberührt.',
+      questionHint: 'Bei einer DSH-Frage wählen Sie mit 1-N die passende Option (Einzelauswahl wird gesendet, Mehrfachauswahl schaltet um); N+1 fokussiert das Freitextfeld. Ziffern in Eingabefeldern bleiben unberührt.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -423,7 +423,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах. Фиксированные локальные клавиши без переназначения.',
       sectionQuestion: 'Варианты ответа',
       questionPick: 'Выбрать ответ N',
-      questionHint: 'Когда DSH задаёт вопрос, нажмите 1-9, чтобы выбрать нужный вариант (одиночный выбор отправляется сразу, множественный переключается до отправки). Ввод цифр в поля не затрагивается.',
+      questionHint: 'When DSH задаёт вопрос, 1-N выбирают соответствующий вариант (одиночный отправляется сразу, множественный переключается), а N+1 фокусирует поле свободного ответа. Ввод цифр внутри полей не перехватывается.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -470,7 +470,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades. Teclas locais fixas, sem reatribuição.',
       sectionQuestion: 'Opções da pergunta',
       questionPick: 'Escolher resposta N',
-      questionHint: 'Quando o DSH fizer uma pergunta, pressione 1-9 para escolher a resposta correspondente (seleção única envia automaticamente; múltipla alterna até enviar). Digitar números nos campos não é afetado.',
+      questionHint: 'Quando o DSH pergunta, 1-N escolhe a opção correspondente (única envia automaticamente, múltipla alterna) e N+1 foca o campo de resposta livre. Digitar números nos campos não é interceptado.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -713,10 +713,11 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Pick a numbered answer option in a DSH "ask user question" card.
+     * Pick a numbered answer option in a DSH "ask user question" card, or
+     * focus the custom answer field with the number right after the options.
      * Number keys work only while a question card is presented and focus is
-     * outside text inputs, so typing digits into the composer or a custom
-     * answer field is never hijacked.
+     * outside text inputs, so typing digits into a custom answer field is
+     * never hijacked.
      * @param number - 1-based option index.
      * @returns true when an option button was clicked.
      */
@@ -724,7 +725,15 @@ window.__ModuleLoader__.load({
       if (typeof document === 'undefined') return false
       const frame = document.querySelector('[data-question-key]')
       if (frame === null) return false
-      const row = frame.querySelectorAll('[data-option-row]')[number - 1]
+      const rows = frame.querySelectorAll('[data-option-row]')
+      // The custom free-text row follows the numbered options, so N+1
+      // focuses its textarea instead of typing the digit into it.
+      const custom = frame.querySelector('textarea')
+      if (custom !== null && number === rows.length + 1) {
+        custom.focus()
+        return true
+      }
+      const row = rows[number - 1]
       if (row === undefined) return false
       const button = row.querySelector('button[role="radio"], button[role="checkbox"]')
       if (button === null || button.disabled) return false

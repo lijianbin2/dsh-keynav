@@ -11,10 +11,11 @@
 
 ## Unreleased
 
-- **`1`–`9` pick numbered answers when DSH asks a question.** Pressing a digit
-  clicks the corresponding option row in the question card; single-select
-  answers submit automatically, while multi-select toggles options until you
-  press Submit. Digits typed inside input fields are never intercepted.
+- **`1`–`9` answer DSH questions by keyboard.** With N numbered options,
+  `1`–`N` click the matching option (single-select submits automatically;
+  multi-select toggles until Submit), and `N+1` focuses the custom answer
+  field for free-text input. Digits typed inside input fields are never
+  intercepted.
 
 ## 1.3.4
 
