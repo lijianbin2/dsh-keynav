@@ -9,6 +9,13 @@
   by a fixed local keydown listener (like Alt+Home/End) that clicks the
   green-dot row directly, from either the panel or the conversation area.
 
+## Unreleased
+
+- **`1`–`9` pick numbered answers when DSH asks a question.** Pressing a digit
+  clicks the corresponding option row in the question card; single-select
+  answers submit automatically, while multi-select toggles options until you
+  press Submit. Digits typed inside input fields are never intercepted.
+
 ## 1.3.4
 
 - **Fix: the plugin loads again on DSH 0.3.0.** The previous `engines.dsh`
