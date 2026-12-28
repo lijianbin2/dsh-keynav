@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.5
 
 - **`Shift+↑` / `Shift+↓` jump between conversations with a green unread
   dot.** They step only through Sessions of the current workspace whose
@@ -8,9 +8,6 @@
   both ends; failed red dots and non-unread sessions are skipped. Served
   by a fixed local keydown listener (like Alt+Home/End) that clicks the
   green-dot row directly, from either the panel or the conversation area.
-
-## Unreleased
-
 - **`1`–`9` answer DSH questions by keyboard.** Adapts to each question's
   option count N: `1`–`N` click the matching option (single-select submits
   automatically; multi-select toggles until Submit), and `N+1` enters custom
