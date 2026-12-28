@@ -13,9 +13,8 @@
 
 - **`1`–`9` answer DSH questions by keyboard.** With N numbered options,
   `1`–`N` click the matching option (single-select submits automatically;
-  multi-select toggles until Submit), and `N+1` focuses the custom answer
-  field for free-text input. Digits typed inside input fields are never
-  intercepted.
+  multi-select toggles until Submit), and `N+1` enters custom input mode by
+  focusing the custom answer field so digits and text type normally there.
 
 ## 1.3.4
 
