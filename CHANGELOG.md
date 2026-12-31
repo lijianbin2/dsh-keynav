@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.6
+
+- **Fix: the plugin loads on DSH 0.4.0.** `engines.dsh` now also admits
+  `0.4.0-rc.1` and later 0.4.x releases; the first-party interfaces this
+  plugin uses are unchanged there. The session Remote lookup now tries the
+  new `remote:session` associated service key first, keeping the older
+  keys as fallbacks.
+
 ## 1.3.5
 
 - **`Shift+↑` / `Shift+↓` jump between conversations with a green unread
