@@ -1006,7 +1006,7 @@ window.__ModuleLoader__.load({
       let remoteSession
       let models
       try {
-        remoteSession = ctx.get('remote.session') ?? ctx.get('remote')?.session
+        remoteSession = ctx.get('remote:session') ?? ctx.get('remote.session') ?? ctx.get('remote')?.session
       } catch (error) {
         console.error('[keynav] model wire face unavailable:', error)
       }
