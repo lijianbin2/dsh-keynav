@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.7
 
 - **Fix: digits type normally inside the answer input box.** Number-key
   question shortcuts stand aside whenever an input, textarea or editor has
