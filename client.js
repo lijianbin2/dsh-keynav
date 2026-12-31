@@ -7,7 +7,7 @@
  *   Ctrl+↑ / Ctrl+↓  move the selection inside the plugin area — the sidebar's
  *                    panel rows, with the Conversation as the first stop.
  *   Alt+↑  / Alt+↓   move through the session area, one Session per press.
- *   Alt+Home/End     jump to the first or last Session of the current workspace.
+ *   Alt+Home/End     jump to the first or last Session across all workspaces.
  *   Ctrl+J           put the caret back in the current Session's input box.
  *   ↑ / ↓            recall older/newer sent messages while the composer is empty.
  *   Ctrl+M           open DSH's official model selector; the pick is then written
@@ -103,9 +103,9 @@ window.__ModuleLoader__.load({
     const zh = {
       panel: '键盘导航',
       title: '键盘导航',
-      subtitle: '用方向键在插件区和当前工作区的会话之间移动，按 Ctrl+J 回到输入框；空输入框 ↑/↓ 召回已发送消息，Ctrl+M 选择模型（对当前工作区全部会话生效）。可改键位都能在「设置 → 通用 → 快捷键」里调整。',
+      subtitle: '用方向键在插件区和跨工作区的全部会话之间移动，按 Ctrl+J 回到输入框；空输入框 ↑/↓ 召回已发送消息，Ctrl+M 选择模型（对当前工作区全部会话生效）。可改键位都能在「设置 → 通用 → 快捷键」里调整。',
       sectionPanels: '插件区',
-      sectionSessions: '会话区 · 当前工作区',
+      sectionSessions: '会话区 · 全部工作区',
       sectionInput: '输入框',
       sectionMessages: '消息历史',
       sectionModel: '模型',
@@ -138,21 +138,21 @@ window.__ModuleLoader__.load({
       findClose: '关闭查找条',
       sessionMessagePrevious: '上一个绿点对话（未读）',
       sessionMessageNext: '下一个绿点对话（未读）',
-      messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。',
+      messageSessionHint: 'Shift+↑/↓ 跳侧栏里所有带绿色未读点的对话（跨全部工作区），跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。',
       sectionQuestion: '提问选项',
       questionPick: '选择第 N 个回答',
       questionHint: 'DSH 提问时按实际选项数 N 动态处理：焦点在输入框里时数字照常输入；焦点不在输入框时 1~N 直接选对应选项（单选自动提交），N+1 聚焦自定义输入框。无选项提问直接打字。',
       unbound: '未绑定',
-      noSession: '当前工作区没有其它会话',
+      noSession: '没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
     }
 
     const en = {
       panel: 'Keyboard navigation',
       title: 'Keyboard navigation',
-      subtitle: 'Arrow chords move through the plugin area and the current workspace’s sessions; Ctrl+J returns to the input, ↑/↓ recall sent messages from an empty composer, and Ctrl+M opens model selection. Editable bindings live in Settings → General → Keyboard shortcuts.',
+      subtitle: 'Arrow chords move through the plugin area and sessions across all workspaces; Ctrl+J returns to the input, ↑/↓ recall sent messages from an empty composer, and Ctrl+M opens model selection. Editable bindings live in Settings → General → Keyboard shortcuts.',
       sectionPanels: 'Plugin area',
-      sectionSessions: 'Session area · current workspace',
+      sectionSessions: 'Session area · all workspaces',
       sectionInput: 'Input box',
       sectionMessages: 'Message history',
       sectionModel: 'Model',
@@ -185,7 +185,7 @@ window.__ModuleLoader__.load({
       findClose: 'Close find bar',
       sessionMessagePrevious: 'Previous green-dot conversation (unread)',
       sessionMessageNext: 'Next green-dot conversation (unread)',
-      messageSessionHint: 'Shift+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends, from either the panel or the conversation area. Fixed local keys; cannot be rebound.',
+      messageSessionHint: 'Shift+Up/Down step through every conversation with a green unread dot in the sidebar (across all workspaces), wrapping at both ends, from either the panel or the conversation area. Fixed local keys; cannot be rebound.',
       sectionQuestion: 'Question options',
       questionPick: 'Pick answer N',
       questionHint: 'Adapts to each question\'s option count N: digits type normally while an input has focus; otherwise 1-N pick the matching option (single-select submits automatically) and N+1 focuses the custom answer field. Optionless questions type directly.',
@@ -199,7 +199,7 @@ window.__ModuleLoader__.load({
       title: 'キーボード操作',
       subtitle: '方向キーでプラグイン領域と現在のワークスペースのセッションを移動し、Ctrl+J で入力欄へ戻ります。空の入力欄では ↑/↓ で送信履歴を呼び出し、Ctrl+M でモデルを選択します。変更可能なキーは「設定 → 一般 → キーボード ショートカット」で調整できます。',
       sectionPanels: 'プラグイン領域',
-      sectionSessions: 'セッション領域・現在のワークスペース',
+      sectionSessions: 'セッション領域・全ワークスペース',
       sectionInput: '入力欄',
       sectionMessages: 'メッセージ履歴',
       sectionModel: 'モデル',
@@ -232,7 +232,7 @@ window.__ModuleLoader__.load({
       findClose: '検索バーを閉じる',
       sessionMessagePrevious: '緑ドットの前の会話（未読）',
       sessionMessageNext: '緑ドットの次の会話（未読）',
-      messageSessionHint: 'Shift+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。固定のローカルキーで変更できません。',
+      messageSessionHint: 'Shift+↑/↓ はサイドバー内の緑の未読ドットが付いた会話をすべて（全ワークスペース横断で）移動し、両端でループします。固定のローカルキーで変更できません。',
       sectionQuestion: '質問の選択肢',
       questionPick: '第 N 番の回答を選ぶ',
       questionHint: '各質問の選択肢数 N に応じて動作します：入力欄にフォーカスがある間は数字は通常入力、それ以外では 1〜N が選択肢を選び（単一選択は自動送信）、N+1 で自由回答欄にフォーカスします。',
@@ -246,7 +246,7 @@ window.__ModuleLoader__.load({
       title: 'Navegación con teclado',
       subtitle: 'Las flechas recorren el área de plugins y las sesiones del espacio actual; Ctrl+J vuelve a la entrada, ↑/↓ recuperan mensajes enviados desde un cuadro vacío y Ctrl+M abre la selección de modelo. Los atajos editables están en Ajustes → General → Atajos de teclado.',
       sectionPanels: 'Área de plugins',
-      sectionSessions: 'Área de sesiones · espacio actual',
+      sectionSessions: 'Área de sesiones · todos los espacios',
       sectionInput: 'Cuadro de entrada',
       sectionMessages: 'Historial de mensajes',
       sectionModel: 'Modelo',
@@ -279,7 +279,7 @@ window.__ModuleLoader__.load({
       findClose: 'Cerrar búsqueda',
       sessionMessagePrevious: 'Anterior conversación con punto verde (no leída)',
       sessionMessageNext: 'Siguiente conversación con punto verde (no leída)',
-      messageSessionHint: 'Shift+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, en ambos sentidos y desde cualquier área. Teclas locales fijas, no reasignables.',
+      messageSessionHint: 'Shift+↑/↓ recorre todas las conversaciones con punto verde de no leído en la barra lateral (entre todos los espacios), volviendo a empezar en los extremos. Teclas locales fijas.',
       sectionQuestion: 'Opciones de pregunta',
       questionPick: 'Elegir respuesta N',
       questionHint: 'Se adapta al número N de opciones: los dígitos se escriben normalmente cuando un campo tiene el foco; si no, 1-N elige la opción (única se envía sola) y N+1 enfoca el campo libre.',
@@ -326,7 +326,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fermer la recherche',
       sessionMessagePrevious: 'Conversation précédente avec point vert (non lue)',
       sessionMessageNext: 'Conversation suivante avec point vert (non lue)',
-      messageSessionHint: 'Maj+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités. Touches locales fixes, non réassignables.',
+      messageSessionHint: 'Maj+↑/↓ parcourt toutes les conversations portant un point vert non lu dans la barre latérale (tous espaces confondus), en bouclant aux extrémités. Touches locales fixes.',
       sectionQuestion: 'Options de question',
       questionPick: 'Choisir la réponse N',
       questionHint: 'S\'adapte au nombre N d\'options : les chiffres s\'écrivent normalement quand un champ a le focus ; sinon 1-N choisit l\'option (choix unique envoyé automatiquement) et N+1 ouvre le champ libre.',
@@ -373,7 +373,7 @@ window.__ModuleLoader__.load({
       findClose: 'Suchleiste schließen',
       sessionMessagePrevious: 'Vorherige Unterhaltung mit grünem Punkt (ungelesen)',
       sessionMessageNext: 'Nächste Unterhaltung mit grünem Punkt (ungelesen)',
-      messageSessionHint: 'Umschalt+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn. Feste lokale Tasten ohne Neubelegung.',
+      messageSessionHint: 'Umschalt+↑/↓ wechselt durch alle Unterhaltungen mit grünem Ungelesen-Punkt in der Seitenleiste (über alle Arbeitsbereiche hinweg) und beginnt an den Enden von vorn. Feste lokale Tasten.',
       sectionQuestion: 'Fragenoptionen',
       questionPick: 'Antwort N wählen',
       questionHint: 'Passt sich an die Optionsanzahl N an: Bei Fokus in einem Eingabefeld werden Ziffern normal eingegeben, sonst wählen 1-N die Option (Einzelauswahl wird gesendet) und N+1 fokussiert das Freitextfeld.',
@@ -387,7 +387,7 @@ window.__ModuleLoader__.load({
       title: 'Навигация с клавиатуры',
       subtitle: 'Сочетания со стрелками перемещают по области плагинов и сессиям текущего рабочего пространства; Ctrl+J возвращает курсор в поле ввода, ↑/↓ вызывают отправленные сообщения из пустого поля, а Ctrl+M открывает выбор модели. Изменяемые сочетания находятся в «Настройки → Общие → Сочетания клавиш».',
       sectionPanels: 'Область плагинов',
-      sectionSessions: 'Область сессий · текущее пространство',
+      sectionSessions: 'Область сессий · все пространства',
       sectionInput: 'Поле ввода',
       sectionMessages: 'История сообщений',
       sectionModel: 'Модель',
@@ -420,7 +420,7 @@ window.__ModuleLoader__.load({
       findClose: 'Закрыть поиск',
       sessionMessagePrevious: 'Предыдущий диалог с зелёной точкой (непрочитанный)',
       sessionMessageNext: 'Следующий диалог с зелёной точкой (непрочитанный)',
-      messageSessionHint: 'Shift+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах. Фиксированные локальные клавиши без переназначения.',
+      messageSessionHint: 'Shift+↑/↓ переходит по всем диалогам с зелёной точкой непрочитанного в боковой панели (между всеми пространствами), зацикливаясь на концах. Фиксированные локальные клавиши.',
       sectionQuestion: 'Варианты ответа',
       questionPick: 'Выбрать ответ N',
       questionHint: 'Подстраивается под число вариантов N: при фокусе в поле ввода цифры вводятся обычно, иначе 1-N выбирают вариант (одиночный отправляется сразу), а N+1 фокусирует поле свободного ответа.',
@@ -434,7 +434,7 @@ window.__ModuleLoader__.load({
       title: 'Navegação por teclado',
       subtitle: 'As setas percorrem a área de plugins e as sessões do espaço atual; Ctrl+J volta à entrada, ↑/↓ recuperam mensagens enviadas de uma caixa vazia e Ctrl+M abre a seleção de modelo. Os atalhos editáveis ficam em Configurações → Geral → Atalhos de teclado.',
       sectionPanels: 'Área de plugins',
-      sectionSessions: 'Área de sessões · espaço atual',
+      sectionSessions: 'Área de sessões · todos os espaços',
       sectionInput: 'Caixa de entrada',
       sectionMessages: 'Histórico de mensagens',
       sectionModel: 'Modelo',
@@ -467,7 +467,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fechar pesquisa',
       sessionMessagePrevious: 'Conversa anterior com ponto verde (não lida)',
       sessionMessageNext: 'Próxima conversa com ponto verde (não lida)',
-      messageSessionHint: 'Shift+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades. Teclas locais fixas, sem reatribuição.',
+      messageSessionHint: 'Shift+↑/↓ navega por todas as conversas com ponto verde de não lida na barra lateral (entre todos os espaços), voltando ao início nas extremidades. Teclas locais fixas.',
       sectionQuestion: 'Opções da pergunta',
       questionPick: 'Escolher resposta N',
       questionHint: 'Adapta-se ao número N de opções: com foco em um campo, os dígitos são digitados normalmente; caso contrário, 1-N escolhe a opção (única envia automaticamente) e N+1 foca o campo livre.',
@@ -655,7 +655,61 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Resolve the next Session inside the current workspace, wrapping at both ends.
+     * All visible Sessions across every Workspace, in the sidebar's group
+     * order (each Workspace's pinned-first, newest-first rows, then any
+     * ungrouped rows). Only the presented blank New Session slot is included,
+     * matching the sidebar; archived rows and subagent children stay hidden.
+     * @param ctx - the browser context the plugin runs on.
+     * @param anchorId - the presented Session, or undefined when none is shown.
+     * @returns ordered Session ids across all workspaces.
+     */
+    function sidebarSequence(ctx, anchorId) {
+      const sessions = ctx.get('sessions')
+      if (sessions === undefined) return undefined
+      const snapshot = sessions.list.getSnapshot()
+      if (snapshot === undefined || snapshot === null) return undefined
+      const byId = snapshot.byId === undefined || snapshot.byId === null ? {} : snapshot.byId
+      const listed = snapshot.ids === undefined ? [] : snapshot.ids
+
+      const workspaces = ctx.get('workspaces')
+      const ws = workspaces === undefined || workspaces === null ? undefined : workspaces.list.getSnapshot()
+      const items = ws === undefined || ws === null || ws.items === undefined ? [] : ws.items
+      const archived = new Set(ws === undefined || ws === null || ws.archivedSessionIds === undefined ? [] : ws.archivedSessionIds)
+      const pinned = new Set(ws === undefined || ws === null || ws.pinnedSessionIds === undefined ? [] : ws.pinnedSessionIds)
+
+      const ownerOf = new Set()
+      for (const workspace of items) {
+        for (const id of workspace.sessionIds === undefined ? [] : workspace.sessionIds) ownerOf.add(id)
+      }
+      const recency = (id) => {
+        const value = byId[id].updatedAt
+        return typeof value === 'number' ? value : 0
+      }
+      const orderMembers = (members) => {
+        const visible = members.filter((id) => {
+          const row = byId[id]
+          if (row === undefined || row === null) return false
+          if (row.origin === 'subagent') return false
+          if (row.blank === true && id !== anchorId) return false
+          return !archived.has(id)
+        })
+        const newestFirst = visible.slice().sort((left, right) => recency(right) - recency(left))
+        const blanks = newestFirst.filter(id => byId[id].blank === true)
+        const leading = newestFirst.filter(id => byId[id].blank !== true && pinned.has(id))
+        const rest = newestFirst.filter(id => byId[id].blank !== true && !pinned.has(id))
+        return [...blanks, ...leading, ...rest]
+      }
+      const result = []
+      for (const workspace of items) {
+        result.push(...orderMembers(workspace.sessionIds === undefined ? [] : workspace.sessionIds))
+      }
+      const ungrouped = listed.filter(id => !ownerOf.has(id))
+      if (ungrouped.length > 0) result.push(...orderMembers(ungrouped))
+      return result
+    }
+
+    /**
+     * Resolve the next Session across all workspaces in sidebar order, wrapping at both ends.
      * @param ctx - the browser context the plugin runs on.
      * @param delta - +1 for down, -1 for up.
      * @returns the workspace service and the target id, or undefined when unavailable.
@@ -664,7 +718,7 @@ window.__ModuleLoader__.load({
       const workspace = ctx.get('uiWorkspace')
       if (workspace === undefined) return undefined
       const current = currentSession(ctx)
-      const sequence = workspaceSequence(ctx, current === undefined ? undefined : current.id)
+      const sequence = sidebarSequence(ctx, current === undefined ? undefined : current.id)
       if (sequence === undefined || sequence.length === 0) return undefined
       // Nothing is presented — for example the open conversation was archived:
       // enter that workspace's list from the side the arrow points at.
@@ -931,7 +985,7 @@ window.__ModuleLoader__.load({
      * @returns a model-selector plan, or undefined without a usable Session.
      */
     /**
-     * Resolve the first or the last Session of the current workspace.
+     * Resolve the first or the last Session across all workspaces.
      * Alt+Home / Alt+End are not expressible as catalog shortcuts (Home and End
      * are not valid physical codes there), so this plugin serves them itself and
      * the panel lists them as fixed keys.
@@ -943,7 +997,7 @@ window.__ModuleLoader__.load({
       const workspace = ctx.get('uiWorkspace')
       if (workspace === undefined) return undefined
       const current = currentSession(ctx)
-      const sequence = workspaceSequence(ctx, current === undefined ? undefined : current.id)
+      const sequence = sidebarSequence(ctx, current === undefined ? undefined : current.id)
       if (sequence === undefined || sequence.length === 0) return undefined
       const id = edge === 'first' ? sequence[0] : sequence[sequence.length - 1]
       if (id === undefined) return undefined

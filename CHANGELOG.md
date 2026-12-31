@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Session navigation now crosses workspaces.** `Alt+↑/↓` and
+  `Alt+Home/End` walk all visible sessions in sidebar order across every
+  workspace (respecting each workspace's pinned/newest-first ordering and
+  skipping archived/subagent rows), instead of stopping at the current
+  workspace boundary. `Ctrl+M` model sync still stays within the current
+  workspace.
+
 ## 1.3.7
 
 - **Fix: digits type normally inside the answer input box.** Number-key
