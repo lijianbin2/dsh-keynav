@@ -52,7 +52,6 @@ window.__ModuleLoader__.load({
     let findHighlighted = false
     let findMark
     let findUserTookOver = false
-    let questionCustomMode = null
     let findSelection
     let findPaintToken = 0
     let findRepaintTimer
@@ -142,7 +141,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ 只跳当前工作区里带绿色未读点的对话，跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。',
       sectionQuestion: '提问选项',
       questionPick: '选择第 N 个回答',
-      questionHint: 'DSH 提问时按实际选项数 N 动态处理：1~N 直接选对应选项（单选自动提交，多选可连续按），N+1 进入自定义回答输入框（如 4 个选项时按 5），之后数字与文字都正常输入。无选项的提问直接打字。',
+      questionHint: 'DSH 提问时按实际选项数 N 动态处理：焦点在输入框里时数字照常输入；焦点不在输入框时 1~N 直接选对应选项（单选自动提交），N+1 聚焦自定义输入框。无选项提问直接打字。',
       unbound: '未绑定',
       noSession: '当前工作区没有其它会话',
       desktopOnly: '插件区与会话区的 Ctrl/Alt 方向键只有桌面端默认可用；消息历史的 ↑/↓ 是固定的本地输入，Web 也可用。Ctrl+M 在 Web 端默认是 Ctrl+Alt+M。',
@@ -189,7 +188,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+Up/Down step only through conversations with a green unread dot in the current workspace, wrapping at both ends, from either the panel or the conversation area. Fixed local keys; cannot be rebound.',
       sectionQuestion: 'Question options',
       questionPick: 'Pick answer N',
-      questionHint: 'Adapts to each question\'s option count N: 1-N pick the matching option (single-select submits automatically, multi-select toggles), and N+1 (5 when there are 4 options) focuses the custom answer field, where digits and text type normally. Optionless questions accept typing directly.',
+      questionHint: 'Adapts to each question\'s option count N: digits type normally while an input has focus; otherwise 1-N pick the matching option (single-select submits automatically) and N+1 focuses the custom answer field. Optionless questions type directly.',
       unbound: 'No shortcut',
       noSession: 'This workspace has no other Session',
       desktopOnly: 'The plugin/session Ctrl/Alt arrow chords have Desktop defaults only. Message-history ↑/↓ is fixed local input and also works on Web. Ctrl+M defaults to Ctrl+Alt+M on Web.',
@@ -236,7 +235,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ は現在のワークスペースで緑の未読ドットが付いた会話だけを移動し、両端でループします。固定のローカルキーで変更できません。',
       sectionQuestion: '質問の選択肢',
       questionPick: '第 N 番の回答を選ぶ',
-      questionHint: '各質問の選択肢数 N に応じて動作します：1〜N で該当選択肢を選択（単一選択は自動送信、複数選択は切替）、N+1（4 択なら 5）で自由回答欄へ切り替わり数字も通常入力できます。選択肢のない質問はそのまま入力できます。',
+      questionHint: '各質問の選択肢数 N に応じて動作します：入力欄にフォーカスがある間は数字は通常入力、それ以外では 1〜N が選択肢を選び（単一選択は自動送信）、N+1 で自由回答欄にフォーカスします。',
       unbound: '未割り当て',
       noSession: 'このワークスペースに他のセッションはありません',
       desktopOnly: 'プラグイン／セッションの Ctrl/Alt 方向キーはデスクトップ版のみ既定です。メッセージ履歴の ↑/↓ は固定のローカル入力で Web でも動作します。Ctrl+M は Web では既定で Ctrl+Alt+M です。',
@@ -283,7 +282,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ recorre solo las conversaciones con punto verde de no leído en el espacio actual, en ambos sentidos y desde cualquier área. Teclas locales fijas, no reasignables.',
       sectionQuestion: 'Opciones de pregunta',
       questionPick: 'Elegir respuesta N',
-      questionHint: 'Se adapta al número N de opciones de cada pregunta: 1-N elige la opción (única se envía sola, múltiple alterna) y N+1 (5 con 4 opciones) enfoca el campo libre, donde los dígitos se escriben normalmente. Sin opciones, se escribe directamente.',
+      questionHint: 'Se adapta al número N de opciones: los dígitos se escriben normalmente cuando un campo tiene el foco; si no, 1-N elige la opción (única se envía sola) y N+1 enfoca el campo libre.',
       unbound: 'Sin atajo',
       noSession: 'Este espacio de trabajo no tiene otra sesión',
       desktopOnly: 'Las flechas Ctrl/Alt de plugins y sesiones solo tienen valor por defecto en Desktop. Las ↑/↓ del historial son entrada local fija y también funcionan en Web. Ctrl+M usa Ctrl+Alt+M por defecto en Web.',
@@ -330,7 +329,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Maj+↑/↓ parcourt uniquement les conversations portant un point vert non lu dans cet espace, en bouclant aux extrémités. Touches locales fixes, non réassignables.',
       sectionQuestion: 'Options de question',
       questionPick: 'Choisir la réponse N',
-      questionHint: 'S\'adapte au nombre N d\'options de chaque question : 1-N choisit l\'option (choix unique envoyé automatiquement, multiple bascule) et N+1 (5 avec 4 options) ouvre le champ libre, où chiffres et texte s\'écrivent normalement. Sans options, la saisie est directe.',
+      questionHint: 'S\'adapte au nombre N d\'options : les chiffres s\'écrivent normalement quand un champ a le focus ; sinon 1-N choisit l\'option (choix unique envoyé automatiquement) et N+1 ouvre le champ libre.',
       unbound: 'Aucun raccourci',
       noSession: 'Cet espace de travail n’a pas d’autre session',
       desktopOnly: 'Les flèches Ctrl/Alt des extensions et sessions n’ont de valeur par défaut que sur Desktop. Les ↑/↓ de l’historique sont une saisie locale fixe et fonctionnent aussi sur le Web. Ctrl+M devient Ctrl+Alt+M sur le Web.',
@@ -377,7 +376,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Umschalt+↑/↓ wechselt nur zwischen Unterhaltungen mit grünem Ungelesen-Punkt im aktuellen Arbeitsbereich und beginnt an den Enden von vorn. Feste lokale Tasten ohne Neubelegung.',
       sectionQuestion: 'Fragenoptionen',
       questionPick: 'Antwort N wählen',
-      questionHint: 'Passt sich an die Optionsanzahl N jeder Frage an: 1-N wählt die Option (Einzelauswahl wird gesendet, Mehrfachauswahl schaltet um), N+1 (bei 4 Optionen: 5) fokussiert das Freitextfeld mit normaler Zifferneingabe. Ohne Optionen wird direkt getippt.',
+      questionHint: 'Passt sich an die Optionsanzahl N an: Bei Fokus in einem Eingabefeld werden Ziffern normal eingegeben, sonst wählen 1-N die Option (Einzelauswahl wird gesendet) und N+1 fokussiert das Freitextfeld.',
       unbound: 'Kein Kürzel',
       noSession: 'Dieser Arbeitsbereich hat keine weitere Sitzung',
       desktopOnly: 'Die Ctrl/Alt-Pfeiltasten für Plugins und Sitzungen haben nur auf Desktop Standardwerte. Die ↑/↓ des Nachrichtenverlaufs sind feste lokale Eingaben und funktionieren auch im Web. Ctrl+M ist im Web standardmäßig Ctrl+Alt+M.',
@@ -424,7 +423,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ переходит только между диалогами с зелёной точкой непрочитанного в текущем пространстве, зацикливаясь на концах. Фиксированные локальные клавиши без переназначения.',
       sectionQuestion: 'Варианты ответа',
       questionPick: 'Выбрать ответ N',
-      questionHint: 'Подстраивается под число вариантов N: 1-N выбирают вариант (одиночный отправляется сразу, множественный переключается), N+1 (5 при 4 вариантах) открывает поле свободного ответа с обычным вводом цифр. Без вариантов ввод идёт напрямую.',
+      questionHint: 'Подстраивается под число вариантов N: при фокусе в поле ввода цифры вводятся обычно, иначе 1-N выбирают вариант (одиночный отправляется сразу), а N+1 фокусирует поле свободного ответа.',
       unbound: 'Без сочетания',
       noSession: 'В этом рабочем пространстве нет другой сессии',
       desktopOnly: 'Ctrl/Alt-стрелки плагинов и сессий имеют значения по умолчанию только в Desktop. Стрелки ↑/↓ истории — фиксированный локальный ввод и работают в Web. Ctrl+M в Web по умолчанию становится Ctrl+Alt+M.',
@@ -471,7 +470,7 @@ window.__ModuleLoader__.load({
       messageSessionHint: 'Shift+↑/↓ navega apenas entre conversas com ponto verde de não lida no espaço atual, voltando ao início nas extremidades. Teclas locais fixas, sem reatribuição.',
       sectionQuestion: 'Opções da pergunta',
       questionPick: 'Escolher resposta N',
-      questionHint: 'Adapta-se ao número N de opções de cada pergunta: 1-N escolhe a opção (única envia automaticamente, múltipla alterna) e N+1 (5 com 4 opções) foca o campo livre, onde dígitos e texto digitam normalmente. Sem opções, a digitação é direta.',
+      questionHint: 'Adapta-se ao número N de opções: com foco em um campo, os dígitos são digitados normalmente; caso contrário, 1-N escolhe a opção (única envia automaticamente) e N+1 foca o campo livre.',
       unbound: 'Sem atalho',
       noSession: 'Este espaço de trabalho não tem outra sessão',
       desktopOnly: 'As setas Ctrl/Alt de plugins e sessões só têm valor predefinido no Desktop. As ↑/↓ do histórico são entrada local fixa e também funcionam na Web. Ctrl+M passa a Ctrl+Alt+M por predefinição na Web.',
@@ -734,7 +733,6 @@ window.__ModuleLoader__.load({
       // focuses its textarea instead of typing the digit into it.
       const custom = frame.querySelector('textarea')
       if (custom !== null && number === rows.length + 1) {
-        questionCustomMode = frame.getAttribute('data-question-key')
         custom.focus()
         return true
       }
@@ -2297,21 +2295,22 @@ window.__ModuleLoader__.load({
 
           // Number keys 1-9 pick the matching option when DSH asks a question.
           // A fixed local listener (like Alt+Home/End) keeps this independent
-          // of the host shortcut catalog and AltGraph/IME behavior.
+          // of the host shortcut catalog and AltGraph/IME behavior. Typing
+          // inside any text input (custom answer field or composer) always
+          // belongs to that input, never to the option shortcuts.
           scope.effect(() => {
             const onKeyDown = (event) => {
-              const frame = document.querySelector('[data-question-key]')
-              const key = frame === null ? null : frame.getAttribute('data-question-key')
-              if (key !== questionCustomMode) questionCustomMode = null
-              // Once N+1 armed custom input, all digits belong to the textarea.
-              if (key === null || questionCustomMode === key) return
+              if (document.querySelector('[data-question-key]') === null) return
               if (event.repeat || event.isComposing) return
               if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
               const match = /^(?:Digit|Numpad)([1-9])$/.exec(event.code)
                 || /^([1-9])$/.exec(event.key)
               if (match === null) return
               const target = event.target
-              if (target instanceof Element && target.closest('.xterm') !== null) return
+              if (target instanceof Element && (
+                target.closest('.xterm') !== null
+                || target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null
+              )) return
               if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
               if (!pickQuestionOption(Number(match[1]))) return
               event.preventDefault()

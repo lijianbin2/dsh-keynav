@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: digits type normally inside the answer input box.** Number-key
+  question shortcuts stand aside whenever an input, textarea or editor has
+  focus, so typing digits in the custom answer field or composer is never
+  turned into an option pick. Focused outside inputs, `1`–`N` pick options
+  and `N+1` focuses the custom field.
+
 ## 1.3.6
 
 - **Fix: the plugin loads on DSH 0.4.0.** `engines.dsh` now also admits
