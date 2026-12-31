@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.3.8
+
+- **Everything session-related now spans all workspaces.** `Alt+↑/↓` and
+  `Alt+Home/End` walk all visible sessions in sidebar order across every
+  workspace; `Shift+↑/↓` jumps between green unread-dot conversations across
+  all workspaces (including collapsed workspaces and overflow rows, using the
+  official `uiSession:sessionStatus` table with a DOM fallback); and `Ctrl+M`
+  applies the picked model to every other unarchived session across all
+  workspaces. Subagent sessions and failed red-dot rows are still skipped.
 
 - **Session navigation now crosses workspaces.** `Alt+↑/↓` and
   `Alt+Home/End` walk all visible sessions in sidebar order across every
