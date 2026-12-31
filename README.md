@@ -23,7 +23,7 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | `1` – `9` | same fixed local keys | Adapts to each question's option count N: digits type normally while an input has focus; otherwise `1`–`N` pick the matching option (single-select submits automatically, multi-select toggles until Submit) and `N+1` focuses the custom answer field. |
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
-| `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft; the pick is then written to every other unarchived Session of the current workspace. |
+| `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft; the pick is then written to every other unarchived Session across all workspaces. |
 | `Ctrl + F` | `Ctrl + Alt + F` | Opens a find bar under the composer in the current conversation; type a phrase and press Enter to jump between matches. |
 | `Alt + Home` | `Alt + Home` | Jumps to the **first** Session in the sidebar (across all workspaces). |
 | `Alt + End` | `Alt + End` | Jumps to the **last** Session in that list. |
@@ -75,12 +75,11 @@ model, or pressing Escape leaves an existing draft untouched. Addressed
 subagent Sessions do not expose Agent-bound model selection and are left alone.
 
 Model selection in DSH is per Session, so a pick made here is then written to
-the rest of the current workspace: every other unarchived Session in its list
-(including the blank New Session slot) receives the same selection through the
-same `session.selectModel` the official selector uses. Sessions in other
-workspaces and addressed subagents are never touched, and a Session that cannot
-accept the write right now (for example while it is running) is skipped with a
-notice instead of failing the whole sync. Cancelling the picker syncs nothing.
+every other unarchived Session across all workspaces (including each blank New
+Session slot) through the same `session.selectModel` the official selector
+uses. Addressed subagents are left alone, and a Session that cannot accept the
+write right now (for example while it is running) is skipped with a notice
+instead of failing the whole sync. Cancelling the picker syncs nothing.
 
 `Ctrl + F` opens a find bar in the composer dock of the current conversation.
 Typing only records the phrase — nothing is searched until you press Enter,

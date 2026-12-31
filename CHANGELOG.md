@@ -6,8 +6,9 @@
   `Alt+Home/End` walk all visible sessions in sidebar order across every
   workspace (respecting each workspace's pinned/newest-first ordering and
   skipping archived/subagent rows), instead of stopping at the current
-  workspace boundary. `Ctrl+M` model sync still stays within the current
-  workspace.
+  workspace boundary. `Ctrl+M` model sync now also covers every other
+  unarchived Session across all workspaces (skipping subagents and sessions
+  that refuse the write), and no longer stops at the current workspace.
 
 ## 1.3.7
 

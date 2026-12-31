@@ -11,7 +11,7 @@
  *   Ctrl+J           put the caret back in the current Session's input box.
  *   ↑ / ↓            recall older/newer sent messages while the composer is empty.
  *   Ctrl+M           open DSH's official model selector; the pick is then written
- *                    to the current workspace's other sessions.
+ *                    to every other unarchived session across all workspaces.
  *   Ctrl+F           open the in-conversation find bar; Enter jumps between matches.
  *
  * The arrow commands declare Desktop defaults only: the shortcut service
@@ -103,7 +103,7 @@ window.__ModuleLoader__.load({
     const zh = {
       panel: '键盘导航',
       title: '键盘导航',
-      subtitle: '用方向键在插件区和跨工作区的全部会话之间移动，按 Ctrl+J 回到输入框；空输入框 ↑/↓ 召回已发送消息，Ctrl+M 选择模型（对当前工作区全部会话生效）。可改键位都能在「设置 → 通用 → 快捷键」里调整。',
+      subtitle: '用方向键在插件区和跨工作区的全部会话之间移动，按 Ctrl+J 回到输入框；空输入框 ↑/↓ 召回已发送消息，Ctrl+M 选择模型（对全部工作区生效）。可改键位都能在「设置 → 通用 → 快捷键」里调整。',
       sectionPanels: '插件区',
       sectionSessions: '会话区 · 全部工作区',
       sectionInput: '输入框',
@@ -125,9 +125,9 @@ window.__ModuleLoader__.load({
       sessionFirst: '第一个会话',
       sessionLast: '最后一个会话',
       firstLastNote: '会话区跳转用 Alt+Home / Alt+End：DSH 的快捷键目录不支持 Home/End，因此这两项是固定的本地按键，不能改绑。',
-      modelAll: '已对当前工作区全部会话生效',
+      modelAll: '已对全部工作区会话生效',
       modelPartial: '模型已切换到当前会话，其它会话有未切换的',
-      modelHint: 'Ctrl+M 选中模型后，同一选择会写入当前工作区其它未归档会话（含空白新会话），其它工作区和子会话不受影响。',
+      modelHint: 'Ctrl+M 选中模型后，同一选择会写入全部工作区的其它未归档会话（含空白新会话），子会话不受影响。',
       sectionSearch: '对话搜索',
       conversationSearch: '搜索当前对话',
       searchHint: 'Ctrl+F 在当前对话下打开查找条：输入关键词后按回车跳到第一处命中，继续按回车下一处，Shift+回车上一处，Esc 关闭。只搜当前已渲染出来的内容，往上翻过的历史需先滚动加载出来。',
@@ -172,9 +172,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'First session',
       sessionLast: 'Last session',
       firstLastNote: 'Session jumps use Alt+Home / Alt+End. The shortcut catalog cannot express Home/End, so these are fixed local keys and cannot be rebound.',
-      modelAll: 'Applied to all sessions in this workspace',
+      modelAll: 'Applied to all sessions in every workspace',
       modelPartial: 'Model changed here; some other sessions were not updated',
-      modelHint: 'After you pick with Ctrl+M, the same selection is written to this workspace’s other unarchived sessions (including the blank New Session slot); other workspaces and subagents are untouched.',
+      modelHint: 'After you pick with Ctrl+M, the same selection is written to every other unarchived session across all workspaces (including blank New Session slots); subagents are untouched.',
       sectionSearch: 'Conversation search',
       conversationSearch: 'Search this conversation',
       searchHint: 'Ctrl+F opens a find bar under the composer in this conversation: type a phrase, press Enter to jump to the first match, Enter again for the next, Shift+Enter for the previous, Esc closes. Only currently rendered content is searched; scroll older history into view first.',
@@ -197,7 +197,7 @@ window.__ModuleLoader__.load({
     const ja = {
       panel: 'キーボード操作',
       title: 'キーボード操作',
-      subtitle: '方向キーでプラグイン領域と現在のワークスペースのセッションを移動し、Ctrl+J で入力欄へ戻ります。空の入力欄では ↑/↓ で送信履歴を呼び出し、Ctrl+M でモデルを選択します。変更可能なキーは「設定 → 一般 → キーボード ショートカット」で調整できます。',
+      subtitle: '方向キーでプラグイン領域と全ワークスペースのセッションを移動し、Ctrl+J で入力欄へ戻ります。空の入力欄では ↑/↓ で送信履歴を呼び出し、Ctrl+M でモデルを選択します。変更可能なキーは「設定 → 一般 → キーボード ショートカット」で調整できます。',
       sectionPanels: 'プラグイン領域',
       sectionSessions: 'セッション領域・全ワークスペース',
       sectionInput: '入力欄',
@@ -219,9 +219,9 @@ window.__ModuleLoader__.load({
       sessionFirst: '最初のセッション',
       sessionLast: '最後のセッション',
       firstLastNote: 'セッション移動は Alt+Home / Alt+End。ショートカット目録は Home/End を扱えないため、固定のローカルキーで変更できません。',
-      modelAll: 'このワークスペースの全セッションに適用しました',
+      modelAll: '全ワークスペースのセッションに適用しました',
       modelPartial: '現在のセッションは切り替わりましたが、一部のセッションは切り替わりませんでした',
-      modelHint: 'Ctrl+M で選ぶと、同じ選択がこのワークスペースの他の未アーカイブ セッション（空白の新規セッションを含む）に書き込まれます。他ワークスペースとサブエージェントは影響を受けません。',
+      modelHint: 'Ctrl+M で選ぶと、同じ選択が全ワークスペースの他の未アーカイブ セッション（空白の新規セッションを含む）に書き込まれます。サブエージェントは影響を受けません。',
       sectionSearch: '会話検索',
       conversationSearch: 'この会話を検索',
       searchHint: 'Ctrl+F で現在の会話の下に検索バーを開きます。語句を入力して Enter で最初の一致へ移動し、もう一度 Enter で次へ、Shift+Enter で前へ、Esc で閉じます。現在描画中の内容のみ検索します。未描画の履歴は先にスクロールして表示してください。',
@@ -244,7 +244,7 @@ window.__ModuleLoader__.load({
     const es = {
       panel: 'Navegación con teclado',
       title: 'Navegación con teclado',
-      subtitle: 'Las flechas recorren el área de plugins y las sesiones del espacio actual; Ctrl+J vuelve a la entrada, ↑/↓ recuperan mensajes enviados desde un cuadro vacío y Ctrl+M abre la selección de modelo. Los atajos editables están en Ajustes → General → Atajos de teclado.',
+      subtitle: 'Las flechas recorren el área de plugins y las sesiones de todos los espacios; Ctrl+J vuelve a la entrada, ↑/↓ recuperan mensajes enviados desde un cuadro vacío y Ctrl+M abre la selección de modelo. Los atajos editables están en Ajustes → General → Atajos de teclado.',
       sectionPanels: 'Área de plugins',
       sectionSessions: 'Área de sesiones · todos los espacios',
       sectionInput: 'Cuadro de entrada',
@@ -266,9 +266,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Primera sesión',
       sessionLast: 'Última sesión',
       firstLastNote: 'Los saltos de sesión usan Alt+Home / Alt+End. El catálogo de atajos no admite Home/End, así que son teclas locales fijas y no se pueden reasignar.',
-      modelAll: 'Aplicado a todas las sesiones de este espacio',
+      modelAll: 'Aplicado a todas las sesiones de todos los espacios',
       modelPartial: 'El modelo cambió en esta sesión; algunas otras sesiones no se actualizaron',
-      modelHint: 'Al elegir con Ctrl+M, la misma selección se escribe en las demás sesiones sin archivar de este espacio (incluida la sesión nueva en blanco); otros espacios y subagentes no se afectan.',
+      modelHint: 'Al elegir con Ctrl+M, la misma selección se escribe en las demás sesiones sin archivar de todos los espacios (incluidas las sesiones nuevas en blanco); los subagentes no se afectan.',
       sectionSearch: 'Búsqueda en la conversación',
       conversationSearch: 'Buscar en esta conversación',
       searchHint: 'Ctrl+F abre una barra de búsqueda bajo el compositor en esta conversación: escribe una frase, pulsa Enter para saltar a la primera coincidencia, Enter de nuevo para la siguiente, Shift+Enter para la anterior, Esc cierra. Solo se busca el contenido actualmente renderizado; desplaza primero el historial antiguo a la vista.',
@@ -291,7 +291,7 @@ window.__ModuleLoader__.load({
     const fr = {
       panel: 'Navigation clavier',
       title: 'Navigation clavier',
-      subtitle: 'Les flèches parcourent la zone des extensions et les sessions de l’espace courant ; Ctrl+J revient à la saisie, ↑/↓ rappellent les messages envoyés depuis un champ vide et Ctrl+M ouvre le choix du modèle. Les raccourcis modifiables sont dans Réglages → Général → Raccourcis clavier.',
+      subtitle: 'Les flèches parcourent la zone des extensions et les sessions de tous les espaces ; Ctrl+J revient à la saisie, ↑/↓ rappellent les messages envoyés depuis un champ vide et Ctrl+M ouvre le choix du modèle. Les raccourcis modifiables sont dans Réglages → Général → Raccourcis clavier.',
       sectionPanels: 'Zone des extensions',
       sectionSessions: 'Zone des sessions · espace courant',
       sectionInput: 'Champ de saisie',
@@ -313,9 +313,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Première session',
       sessionLast: 'Dernière session',
       firstLastNote: 'Les sauts de session utilisent Alt+Home / Alt+End. Le catalogue de raccourcis ne gère pas Home/End : ce sont des touches locales fixes, non réassignables.',
-      modelAll: 'Appliqué à toutes les sessions de cet espace',
+      modelAll: 'Appliqué à toutes les sessions de tous les espaces',
       modelPartial: 'Le modèle a changé ici ; certaines autres sessions n’ont pas été mises à jour',
-      modelHint: 'Après un choix avec Ctrl+M, la même sélection est écrite dans les autres sessions non archivées de cet espace (y compris la session vierge) ; les autres espaces et sous-agents ne sont pas concernés.',
+      modelHint: 'Après un choix avec Ctrl+M, la même sélection est écrite dans toutes les autres sessions non archivées de tous les espaces (y compris les sessions vierges) ; les sous-agents ne sont pas concernés.',
       sectionSearch: 'Recherche dans la conversation',
       conversationSearch: 'Rechercher dans cette conversation',
       searchHint: 'Ctrl+F ouvre une barre de recherche sous le compositeur dans cette conversation : saisissez une phrase, Entrée pour aller à la première correspondance, Entrée encore pour la suivante, Maj+Entrée pour la précédente, Échap pour fermer. Seul le contenu actuellement affiché est recherché ; faites d’abord défiler l’historique ancien jusqu’à l’afficher.',
@@ -338,7 +338,7 @@ window.__ModuleLoader__.load({
     const de = {
       panel: 'Tastaturnavigation',
       title: 'Tastaturnavigation',
-      subtitle: 'Pfeiltasten bewegen durch den Plugin-Bereich und die Sitzungen des aktuellen Arbeitsbereichs; Ctrl+J kehrt zur Eingabe zurück, ↑/↓ rufen gesendete Nachrichten aus einem leeren Feld auf und Ctrl+M öffnet die Modellauswahl. Änderbare Kürzel stehen unter Einstellungen → Allgemein → Tastenkürzel.',
+      subtitle: 'Pfeiltasten bewegen durch den Plugin-Bereich und die Sitzungen aller Arbeitsbereiche; Ctrl+J kehrt zur Eingabe zurück, ↑/↓ rufen gesendete Nachrichten aus einem leeren Feld auf und Ctrl+M öffnet die Modellauswahl. Änderbare Kürzel stehen unter Einstellungen → Allgemein → Tastenkürzel.',
       sectionPanels: 'Plugin-Bereich',
       sectionSessions: 'Sitzungsbereich · aktueller Arbeitsbereich',
       sectionInput: 'Eingabefeld',
@@ -360,9 +360,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Erste Sitzung',
       sessionLast: 'Letzte Sitzung',
       firstLastNote: 'Sitzungssprünge nutzen Alt+Home / Alt+End. Der Kürzelkatalog kennt Home/End nicht, daher sind dies feste lokale Tasten ohne Neubelegung.',
-      modelAll: 'Für alle Sitzungen in diesem Arbeitsbereich übernommen',
+      modelAll: 'Für alle Sitzungen in allen Arbeitsbereichen übernommen',
       modelPartial: 'Modell hier gewechselt; einige andere Sitzungen wurden nicht aktualisiert',
-      modelHint: 'Nach der Auswahl mit Ctrl+M wird dieselbe Auswahl in die anderen nicht archivierten Sitzungen dieses Arbeitsbereichs geschrieben (einschließlich der leeren neuen Sitzung); andere Arbeitsbereiche und Subagenten bleiben unberührt.',
+      modelHint: 'Nach der Auswahl mit Ctrl+M wird dieselbe Auswahl in alle anderen nicht archivierten Sitzungen aller Arbeitsbereiche geschrieben (einschließlich leerer neuer Sitzungen); Subagenten bleiben unberührt.',
       sectionSearch: 'Suche in der Unterhaltung',
       conversationSearch: 'Diese Unterhaltung durchsuchen',
       searchHint: 'Ctrl+F öffnet eine Suchleiste unter dem Composer in dieser Unterhaltung: Phrase eingeben und Enter drücken, um zum ersten Treffer zu springen, erneut Enter für den nächsten, Umschalt+Enter für den vorherigen, Esc schließt. Gesucht wird nur im aktuell gerenderten Inhalt; älteren Verlauf zuerst sichtbar scrollen.',
@@ -385,7 +385,7 @@ window.__ModuleLoader__.load({
     const ru = {
       panel: 'Навигация с клавиатуры',
       title: 'Навигация с клавиатуры',
-      subtitle: 'Сочетания со стрелками перемещают по области плагинов и сессиям текущего рабочего пространства; Ctrl+J возвращает курсор в поле ввода, ↑/↓ вызывают отправленные сообщения из пустого поля, а Ctrl+M открывает выбор модели. Изменяемые сочетания находятся в «Настройки → Общие → Сочетания клавиш».',
+      subtitle: 'Сочетания со стрелками перемещают по области плагинов и сессиям всех рабочих пространств; Ctrl+J возвращает курсор в поле ввода, ↑/↓ вызывают отправленные сообщения из пустого поля, а Ctrl+M открывает выбор модели. Изменяемые сочетания находятся в «Настройки → Общие → Сочетания клавиш».',
       sectionPanels: 'Область плагинов',
       sectionSessions: 'Область сессий · все пространства',
       sectionInput: 'Поле ввода',
@@ -407,9 +407,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Первая сессия',
       sessionLast: 'Последняя сессия',
       firstLastNote: 'Переходы по сессиям используют Alt+Home / Alt+End. Каталог сочетаний не поддерживает Home/End, поэтому это фиксированные локальные клавиши без переназначения.',
-      modelAll: 'Применено ко всем сессиям этого пространства',
+      modelAll: 'Применено ко всем сессиям всех пространств',
       modelPartial: 'Модель изменена здесь; некоторые другие сессии не обновились',
-      modelHint: 'После выбора Ctrl+M тот же выбор записывается в другие неархивные сессии этого пространства (включая пустую новую); другие пространства и субагенты не затрагиваются.',
+      modelHint: 'После выбора Ctrl+M тот же выбор записывается во все другие неархивные сессии всех пространств (включая пустые новые); субагенты не затрагиваются.',
       sectionSearch: 'Поиск по диалогу',
       conversationSearch: 'Найти в этом диалоге',
       searchHint: 'Ctrl+F открывает панель поиска под полем ввода в этом диалоге: введите фразу и нажмите Enter, чтобы перейти к первому совпадению, Enter ещё раз — к следующему, Shift+Enter — к предыдущему, Esc закрывает. Поиск идёт только по отображаемому содержимому; старую историю нужно сначала прокрутить в видимую область.',
@@ -432,7 +432,7 @@ window.__ModuleLoader__.load({
     const pt = {
       panel: 'Navegação por teclado',
       title: 'Navegação por teclado',
-      subtitle: 'As setas percorrem a área de plugins e as sessões do espaço atual; Ctrl+J volta à entrada, ↑/↓ recuperam mensagens enviadas de uma caixa vazia e Ctrl+M abre a seleção de modelo. Os atalhos editáveis ficam em Configurações → Geral → Atalhos de teclado.',
+      subtitle: 'As setas percorrem a área de plugins e as sessões de todos os espaços; Ctrl+J volta à entrada, ↑/↓ recuperam mensagens enviadas de uma caixa vazia e Ctrl+M abre a seleção de modelo. Os atalhos editáveis ficam em Configurações → Geral → Atalhos de teclado.',
       sectionPanels: 'Área de plugins',
       sectionSessions: 'Área de sessões · todos os espaços',
       sectionInput: 'Caixa de entrada',
@@ -454,9 +454,9 @@ window.__ModuleLoader__.load({
       sessionFirst: 'Primeira sessão',
       sessionLast: 'Última sessão',
       firstLastNote: 'Os saltos de sessão usam Alt+Home / Alt+End. O catálogo de atalhos não suporta Home/End, por isso são teclas locais fixas e não podem ser reatribuídas.',
-      modelAll: 'Aplicado a todas as sessões deste espaço',
+      modelAll: 'Aplicado a todas as sessões de todos os espaços',
       modelPartial: 'O modelo mudou aqui; algumas sessões não foram atualizadas',
-      modelHint: 'Depois de escolher com Ctrl+M, a mesma seleção é gravada nas outras sessões não arquivadas deste espaço (incluindo a nova sessão vazia); outros espaços e subagentes não são afetados.',
+      modelHint: 'Depois de escolher com Ctrl+M, a mesma seleção é gravada em todas as outras sessões não arquivadas de todos os espaços (incluindo as novas sessões vazias); subagentes não são afetados.',
       sectionSearch: 'Pesquisa na conversa',
       conversationSearch: 'Pesquisar nesta conversa',
       searchHint: 'Ctrl+F abre uma barra de pesquisa sob o compositor nesta conversa: digite uma frase, pressione Enter para saltar para o primeiro resultado, Enter de novo para o próximo, Shift+Enter para o anterior, Esc fecha. Só o conteúdo atualmente renderizado é pesquisado; role o histórico antigo até ficar visível primeiro.',
@@ -1005,10 +1005,9 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Sessions that receive a model picked with Ctrl+M: the other Sessions of
-     * the current workspace, including its blank New Session slot (which the
-     * navigation sequence hides). Archived rows and subagent children are
-     * excluded, and other workspaces are never touched.
+     * Sessions that receive a model picked with Ctrl+M: every unarchived,
+     * non-subagent Session across all workspaces, including each workspace's
+     * blank New Session slot. The picker's own Session is excluded.
      * @param ctx - the browser context the plugin runs on.
      * @param currentId - the Session the picker was opened from.
      * @returns target Session ids, the current Session excluded.
@@ -1016,41 +1015,41 @@ window.__ModuleLoader__.load({
     function modelTargets(ctx, currentId) {
       const sessions = ctx.get('sessions')
       if (sessions === undefined) return []
-      const targets = new Set(workspaceSequence(ctx, currentId) ?? [])
+      const targets = new Set()
       try {
-        const workspaces = ctx.get('workspaces')
-        const listed = workspaces === undefined ? undefined : workspaces.list.getSnapshot()
-        const items = listed === undefined || listed === null || listed.items === undefined ? [] : listed.items
-        const archived = new Set(listed === undefined || listed === null || listed.archivedSessionIds === undefined
-          ? []
-          : listed.archivedSessionIds)
         const snapshot = sessions.list.getSnapshot()
-        const byId = snapshot === undefined || snapshot === null || snapshot.byId === undefined ? {} : snapshot.byId
-        const owner = items.find(item => item.sessionIds !== undefined && item.sessionIds.includes(currentId))
-        if (owner !== undefined) {
-          for (const id of owner.sessionIds) {
-            const row = byId[id]
-            if (row !== undefined && row !== null && row.blank === true && row.origin !== 'subagent' && !archived.has(id)) {
-              targets.add(id)
-            }
-          }
+        const byId = snapshot === undefined || snapshot === null || snapshot.byId === undefined || snapshot.byId === null
+          ? {}
+          : snapshot.byId
+        const listed = snapshot === undefined || snapshot === null || snapshot.ids === undefined ? [] : snapshot.ids
+        const workspaces = ctx.get('workspaces')
+        const ws = workspaces === undefined || workspaces === null ? undefined : workspaces.list.getSnapshot()
+        const items = ws === undefined || ws === null || ws.items === undefined ? [] : ws.items
+        const archived = new Set(ws === undefined || ws === null || ws.archivedSessionIds === undefined ? [] : ws.archivedSessionIds)
+        for (const workspace of items) {
+          for (const id of workspace.sessionIds === undefined ? [] : workspace.sessionIds) targets.add(id)
+        }
+        for (const id of listed) targets.add(id)
+        for (const id of [...targets]) {
+          const row = byId[id]
+          if (row === undefined || row === null || row.origin === 'subagent' || archived.has(id)) targets.delete(id)
         }
       } catch (error) {
-        console.error('[keynav] reading workspace blanks for model sync failed:', error)
+        console.error('[keynav] reading sessions for model sync failed:', error)
       }
       targets.delete(currentId)
       return [...targets].filter(id => sessions.subagentAddress(id) === undefined)
     }
 
     /**
-     * Write one picked selection to the other Sessions of the workspace through
+     * Write one picked selection to the other Sessions across all workspaces through
      * the same Host RPC the official selector uses (`session.selectModel`), so
      * every Session stores its own durable selection. A Session that refuses
      * the write (running, held by a writer) is counted and skipped; the current
      * Session has already succeeded by the time this runs.
      * @param ctx - the browser context the plugin runs on.
      * @param selection - provider/model/reasoningEffort picked for the current Session.
-     * @param targets - the other Session ids in the workspace.
+     * @param targets - the other Session ids across all workspaces.
      * @returns how many targets could not be updated.
      */
     async function propagateModel(ctx, selection, targets) {
@@ -1089,7 +1088,7 @@ window.__ModuleLoader__.load({
         }
       }
       let failed = 0
-      // Batched so a large workspace does not fire every RPC at the Host at once.
+      // Batched so a large workspace set does not fire every RPC at once.
       for (let at = 0; at < targets.length; at += 8) {
         await Promise.all(targets.slice(at, at + 8).map(async (id) => {
           if (alreadySelected(id)) return
