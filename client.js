@@ -732,8 +732,9 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Green-dot session rows as rendered in the sidebar: a row carrying the
-     * unread completion dot ([data-state="done"]) but not the failed red dot.
+     * Green-dot session rows currently rendered in the sidebar: a row carrying
+     * the unread completion dot ([data-state="done"]) but not the failed red
+     * dot. Used as a fallback when the status table has not caught up.
      * @returns the row elements in DOM order.
      */
     function greenDotRows() {
@@ -744,25 +745,52 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Click the previous/next green-dot row in the sidebar. Clicking the row
-     * uses the host's own open handler, so no service, projection, or scope
-     * dependency can break this jump; it is exactly what a user click does.
-     * @param delta - +1 for down, -1 for up.
-     * @returns true when a row was clicked.
+     * All unread (green-dot) Sessions across every Workspace, in sidebar order.
+     * The official host-backed status table covers collapsed Workspaces and
+     * overflow rows too; the rendered DOM rows act as a fallback.
+     * @param ctx - the browser context the plugin runs on.
+     * @returns ordered Session ids with an unread green dot.
      */
-    function jumpToGreenDotRow(delta) {
-      const rows = greenDotRows()
-      if (rows.length === 0) return false
-      const selected = document.querySelector('[data-row-key^="session:"][aria-selected="true"]')
-      const currentId = selected === null ? undefined : selected.getAttribute('data-row-key')
-      const ids = rows.map(row => row.getAttribute('data-row-key'))
-      let at = currentId === undefined || currentId === null ? -1 : ids.indexOf(currentId)
+    function greenDotSequence(ctx) {
+      const sequence = sidebarSequence(ctx, undefined)
+      if (sequence === undefined) return []
+      const status = ctx.get('uiSession:sessionStatus')
+        ?? ctx.get('uiSession')?.sessionStatus
+        ?? ctx.uiSession?.sessionStatus
+      const snapshot = typeof status?.getSnapshot === 'function' ? status.getSnapshot() : undefined
+      const domIds = new Set(greenDotRows().map(row => {
+        const key = row.getAttribute('data-row-key')
+        return key === null ? undefined : key.slice('session:'.length)
+      }))
+      return sequence.filter(id => {
+        const entry = snapshot === undefined || snapshot === null ? undefined
+          : (typeof snapshot.get === 'function' ? snapshot.get(id) : snapshot[id])
+        if (entry !== undefined && entry !== null
+          && entry.completionUnread === true && entry.completionFailed !== true) return true
+        return domIds.has(id)
+      })
+    }
+
+    /**
+     * Jump to the previous/next green-dot Session across all workspaces.
+     * @param ctx - the browser context the plugin runs on.
+     * @param delta - +1 for down, -1 for up.
+     * @returns true when a target was opened.
+     */
+    function jumpToGreenDotRow(ctx, delta) {
+      const workspace = ctx.get('uiWorkspace')
+      if (workspace === undefined) return false
+      const ids = greenDotSequence(ctx)
+      if (ids.length === 0) return false
+      const current = currentSession(ctx)
+      const at = current === undefined ? -1 : ids.indexOf(current.id)
       const next = at < 0
-        ? (delta > 0 ? 0 : rows.length - 1)
-        : (at + delta + rows.length) % rows.length
-      const row = rows[next]
-      if (row === undefined) return false
-      row.click()
+        ? (delta > 0 ? 0 : ids.length - 1)
+        : (at + delta + ids.length) % ids.length
+      const id = ids[next]
+      if (id === undefined) return false
+      if (current !== undefined && id === current.id) return false
+      workspace.openSession(id)
       return true
     }
 
@@ -2249,7 +2277,7 @@ window.__ModuleLoader__.load({
             refocusComposer: () => focusSearchComposer(ctx, findBarState.snapshot.sessionId),
           }),
         }, FindBar)), 'keynav: conversation find bar')
-        ctx.inject(['shortcuts', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiConversation', 'inputTriggers'], (scope) => {
+        ctx.inject(['shortcuts', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiConversation', 'inputTriggers', 'uiSession:sessionStatus', 'uiSession'], (scope) => {
           const messageMemory = new Map()
           const modelCleanups = new Set()
           scope.effect(() => () => {
@@ -2386,7 +2414,7 @@ window.__ModuleLoader__.load({
               const target = event.target
               if (target instanceof Element && target.closest('.xterm') !== null) return
               if (document.querySelector('[data-shortcut-modal], [role="dialog"][aria-modal="true"]') !== null) return
-              if (!jumpToGreenDotRow(down ? 1 : -1)) return
+              if (!jumpToGreenDotRow(scope, down ? 1 : -1)) return
               event.preventDefault()
               event.stopImmediatePropagation()
             }

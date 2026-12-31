@@ -9,6 +9,10 @@
   workspace boundary. `Ctrl+M` model sync now also covers every other
   unarchived Session across all workspaces (skipping subagents and sessions
   that refuse the write), and no longer stops at the current workspace.
+- **Green-dot jumps cover collapsed workspaces too.** `Shift+↑/↓` now reads
+  the official `uiSession:sessionStatus` unread table in sidebar order across
+  all workspaces (with rendered DOM green dots as a fallback), instead of
+  only scanning currently rendered sidebar rows.
 
 ## 1.3.7
 
