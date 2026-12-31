@@ -16,17 +16,17 @@
 
 所以顺序是：**推仓库 → 更新清单条目 → 等索引重建**。
 
-## 当前发布状态（2026-12-31，1.3.7）
+## 当前发布状态（2027-01-01，1.3.8）
 
 | 项 | 状态 |
 | --- | --- |
-| 版本 | **1.3.7**（修复：输入框内数字键正常打字，不再误触发提问选项；支持 DSH 0.4.0-rc.1+） |
-| npm | **1.3.7 已由 GitHub Actions 可信发布**：`dist-tags.latest = 1.3.7`，`engines.dsh` 三段范围，带 **SLSA provenance**（`https://registry.npmjs.org/-/npm/v1/attestations/dsh-keynav@1.3.7`） |
+| 版本 | **1.3.8**（会话导航、绿点未读跳转、`Ctrl+M` 模型同步全部跨全部工作区；兼容 DSH 0.4.0-rc.1+） |
+| npm | **1.3.8 已由 GitHub Actions 可信发布**：`dist-tags.latest = 1.3.8`，`engines.dsh` 三段范围，带 **SLSA provenance**（`https://registry.npmjs.org/-/npm/v1/attestations/dsh-keynav@1.3.8`） |
 | 安装方式 | `dsh plugin add dsh-keynav`（npm）、`dsh plugin add git+https://github.com/lijianbin2/dsh-keynav.git`（源码），或网页端本地目录安装 |
-| GitHub Release | **v1.3.7**（触发可信发布）；之后每次 Release 都会自动发 npm |
+| GitHub Release | **v1.3.8**（触发可信发布）；之后每次 Release 都会自动发 npm |
 | 可信发布 | **已配置并验证**（1.3.1 起均由它发布）：Trusted Publisher = GitHub Actions（owner `lijianbin2`、repo `dsh-keynav`、workflow `publish.yml`，配置 id `a0074a7e-ccfb-45b3-8256-0c675b906159`），无 token、无验证码，自动生成 provenance |
-| awesome-dsh-plugin 条目 | PR #20316、#21148、#22087、#22518、#27454 均已合并（1.3.5 描述，含绿点跳转与数字键回答）；1.3.6/1.3.7 为兼容与输入修复，描述无需变更 |
-| DSH Plugin Market（realguan） | 已收录；下一次每日重建会读到仓库与 npm 上的 1.3.7 |
+| awesome-dsh-plugin 条目 | PR #20316、#21148、#22087、#22518、#27454 均已合并（1.3.5 描述）；**新 PR #28701 待合并**，更新为 1.3.8 的跨工作区行为 |
+| DSH Plugin Market（realguan） | 已收录；下一次每日重建会读到仓库与 npm 上的 1.3.8 |
 | dsh-plugin-catalog / dshfind | 只收 npm 包，npm 已发布，下次同步应能命中 |
 
 ## 已经就绪的东西
