@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.9
 
 - **Jumps skip collapsed workspaces.** `Alt+↑/↓`, `Alt+Home/End` and the
   green-dot `Shift+↑/↓` only visit sessions in expanded workspaces (read from
