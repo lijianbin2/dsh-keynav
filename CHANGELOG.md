@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Jumps skip collapsed workspaces.** `Alt+↑/↓`, `Alt+Home/End` and the
+  green-dot `Shift+↑/↓` only visit sessions in expanded workspaces (read from
+  `[data-row-key^="workspace:"][aria-expanded="true"]`), never opening a
+  collapsed workspace. `Ctrl+M` model sync still covers all workspaces.
+
 ## 1.3.8
 
 - **Everything session-related now spans all workspaces.** `Alt+↑/↓` and

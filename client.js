@@ -105,7 +105,7 @@ window.__ModuleLoader__.load({
       title: '键盘导航',
       subtitle: '用方向键在插件区和跨工作区的全部会话之间移动，按 Ctrl+J 回到输入框；空输入框 ↑/↓ 召回已发送消息，Ctrl+M 选择模型（对全部工作区生效）。可改键位都能在「设置 → 通用 → 快捷键」里调整。',
       sectionPanels: '插件区',
-      sectionSessions: '会话区 · 全部工作区',
+      sectionSessions: '会话区 · 已展开的工作区',
       sectionInput: '输入框',
       sectionMessages: '消息历史',
       sectionModel: '模型',
@@ -124,7 +124,7 @@ window.__ModuleLoader__.load({
       globalNote: '由 Host 注册的 Windows 全局热键，窗口失焦时也能用。这是插件默认值；在 cordis.patch.yml 的 config.hotkey 中修改后，本页不会自动跟随。',
       sessionFirst: '第一个会话',
       sessionLast: '最后一个会话',
-      firstLastNote: '会话区跳转用 Alt+Home / Alt+End：DSH 的快捷键目录不支持 Home/End，因此这两项是固定的本地按键，不能改绑。',
+      firstLastNote: '会话区跳转用 Alt+Home / Alt+End（不进折叠的工作区）：DSH 的快捷键目录不支持 Home/End，因此这两项是固定的本地按键，不能改绑。',
       modelAll: '已对全部工作区会话生效',
       modelPartial: '模型已切换到当前会话，其它会话有未切换的',
       modelHint: 'Ctrl+M 选中模型后，同一选择会写入全部工作区的其它未归档会话（含空白新会话），子会话不受影响。',
@@ -138,7 +138,7 @@ window.__ModuleLoader__.load({
       findClose: '关闭查找条',
       sessionMessagePrevious: '上一个绿点对话（未读）',
       sessionMessageNext: '下一个绿点对话（未读）',
-      messageSessionHint: 'Shift+↑/↓ 跳侧栏里所有带绿色未读点的对话（跨全部工作区），跳过其余会话，到两端循环；在插件区和对话区都能用。这是固定的本地按键，不能改绑。',
+      messageSessionHint: 'Shift+↑/↓ 跳侧栏里带绿色未读点的对话（跨已展开的工作区，不跳折叠区），到两端循环；在插件区和对话区都能用。固定本地按键，不能改绑。',
       sectionQuestion: '提问选项',
       questionPick: '选择第 N 个回答',
       questionHint: 'DSH 提问时按实际选项数 N 动态处理：焦点在输入框里时数字照常输入；焦点不在输入框时 1~N 直接选对应选项（单选自动提交），N+1 聚焦自定义输入框。无选项提问直接打字。',
@@ -152,7 +152,7 @@ window.__ModuleLoader__.load({
       title: 'Keyboard navigation',
       subtitle: 'Arrow chords move through the plugin area and sessions across all workspaces; Ctrl+J returns to the input, ↑/↓ recall sent messages from an empty composer, and Ctrl+M opens model selection. Editable bindings live in Settings → General → Keyboard shortcuts.',
       sectionPanels: 'Plugin area',
-      sectionSessions: 'Session area · all workspaces',
+      sectionSessions: 'Session area · expanded workspaces',
       sectionInput: 'Input box',
       sectionMessages: 'Message history',
       sectionModel: 'Model',
@@ -171,7 +171,7 @@ window.__ModuleLoader__.load({
       globalNote: 'A Windows-wide hotkey registered by the Host, so it also works while the window is unfocused. This is the plugin default; changing config.hotkey in cordis.patch.yml does not update this page.',
       sessionFirst: 'First session',
       sessionLast: 'Last session',
-      firstLastNote: 'Session jumps use Alt+Home / Alt+End. The shortcut catalog cannot express Home/End, so these are fixed local keys and cannot be rebound.',
+      firstLastNote: 'Session jumps use Alt+Home / Alt+End and skip collapsed workspaces. The shortcut catalog cannot express Home/End, so these are fixed local keys and cannot be rebound.',
       modelAll: 'Applied to all sessions in every workspace',
       modelPartial: 'Model changed here; some other sessions were not updated',
       modelHint: 'After you pick with Ctrl+M, the same selection is written to every other unarchived session across all workspaces (including blank New Session slots); subagents are untouched.',
@@ -185,7 +185,7 @@ window.__ModuleLoader__.load({
       findClose: 'Close find bar',
       sessionMessagePrevious: 'Previous green-dot conversation (unread)',
       sessionMessageNext: 'Next green-dot conversation (unread)',
-      messageSessionHint: 'Shift+Up/Down step through every conversation with a green unread dot in the sidebar (across all workspaces), wrapping at both ends, from either the panel or the conversation area. Fixed local keys; cannot be rebound.',
+      messageSessionHint: 'Shift+Up/Down step through conversations with a green unread dot in expanded workspaces (never jumping into collapsed ones), wrapping at both ends, from either the panel or the conversation area. Fixed local keys; cannot be rebound.',
       sectionQuestion: 'Question options',
       questionPick: 'Pick answer N',
       questionHint: 'Adapts to each question\'s option count N: digits type normally while an input has focus; otherwise 1-N pick the matching option (single-select submits automatically) and N+1 focuses the custom answer field. Optionless questions type directly.',
@@ -199,7 +199,7 @@ window.__ModuleLoader__.load({
       title: 'キーボード操作',
       subtitle: '方向キーでプラグイン領域と全ワークスペースのセッションを移動し、Ctrl+J で入力欄へ戻ります。空の入力欄では ↑/↓ で送信履歴を呼び出し、Ctrl+M でモデルを選択します。変更可能なキーは「設定 → 一般 → キーボード ショートカット」で調整できます。',
       sectionPanels: 'プラグイン領域',
-      sectionSessions: 'セッション領域・全ワークスペース',
+      sectionSessions: 'セッション領域・展開中のワークスペース',
       sectionInput: '入力欄',
       sectionMessages: 'メッセージ履歴',
       sectionModel: 'モデル',
@@ -232,7 +232,7 @@ window.__ModuleLoader__.load({
       findClose: '検索バーを閉じる',
       sessionMessagePrevious: '緑ドットの前の会話（未読）',
       sessionMessageNext: '緑ドットの次の会話（未読）',
-      messageSessionHint: 'Shift+↑/↓ はサイドバー内の緑の未読ドットが付いた会話をすべて（全ワークスペース横断で）移動し、両端でループします。固定のローカルキーで変更できません。',
+      messageSessionHint: 'Shift+↑/↓ は展開中のワークスペースにある緑の未読ドット付き会話だけを移動し（折りたたみ済みには移動しません）、両端でループします。固定のローカルキーです。',
       sectionQuestion: '質問の選択肢',
       questionPick: '第 N 番の回答を選ぶ',
       questionHint: '各質問の選択肢数 N に応じて動作します：入力欄にフォーカスがある間は数字は通常入力、それ以外では 1〜N が選択肢を選び（単一選択は自動送信）、N+1 で自由回答欄にフォーカスします。',
@@ -246,7 +246,7 @@ window.__ModuleLoader__.load({
       title: 'Navegación con teclado',
       subtitle: 'Las flechas recorren el área de plugins y las sesiones de todos los espacios; Ctrl+J vuelve a la entrada, ↑/↓ recuperan mensajes enviados desde un cuadro vacío y Ctrl+M abre la selección de modelo. Los atajos editables están en Ajustes → General → Atajos de teclado.',
       sectionPanels: 'Área de plugins',
-      sectionSessions: 'Área de sesiones · todos los espacios',
+      sectionSessions: 'Área de sesiones · espacios expandidos',
       sectionInput: 'Cuadro de entrada',
       sectionMessages: 'Historial de mensajes',
       sectionModel: 'Modelo',
@@ -279,7 +279,7 @@ window.__ModuleLoader__.load({
       findClose: 'Cerrar búsqueda',
       sessionMessagePrevious: 'Anterior conversación con punto verde (no leída)',
       sessionMessageNext: 'Siguiente conversación con punto verde (no leída)',
-      messageSessionHint: 'Shift+↑/↓ recorre todas las conversaciones con punto verde de no leído en la barra lateral (entre todos los espacios), volviendo a empezar en los extremos. Teclas locales fijas.',
+      messageSessionHint: 'Shift+↑/↓ recorre las conversaciones con punto verde de no leído en los espacios expandidos (nunca entra en los plegados), volviendo a empezar en los extremos. Teclas locales fijas.',
       sectionQuestion: 'Opciones de pregunta',
       questionPick: 'Elegir respuesta N',
       questionHint: 'Se adapta al número N de opciones: los dígitos se escriben normalmente cuando un campo tiene el foco; si no, 1-N elige la opción (única se envía sola) y N+1 enfoca el campo libre.',
@@ -293,7 +293,7 @@ window.__ModuleLoader__.load({
       title: 'Navigation clavier',
       subtitle: 'Les flèches parcourent la zone des extensions et les sessions de tous les espaces ; Ctrl+J revient à la saisie, ↑/↓ rappellent les messages envoyés depuis un champ vide et Ctrl+M ouvre le choix du modèle. Les raccourcis modifiables sont dans Réglages → Général → Raccourcis clavier.',
       sectionPanels: 'Zone des extensions',
-      sectionSessions: 'Zone des sessions · espace courant',
+      sectionSessions: 'Zone des sessions · espaces dépliés',
       sectionInput: 'Champ de saisie',
       sectionMessages: 'Historique des messages',
       sectionModel: 'Modèle',
@@ -326,7 +326,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fermer la recherche',
       sessionMessagePrevious: 'Conversation précédente avec point vert (non lue)',
       sessionMessageNext: 'Conversation suivante avec point vert (non lue)',
-      messageSessionHint: 'Maj+↑/↓ parcourt toutes les conversations portant un point vert non lu dans la barre latérale (tous espaces confondus), en bouclant aux extrémités. Touches locales fixes.',
+      messageSessionHint: 'Maj+↑/↓ parcourt les conversations portant un point vert non lu dans les espaces dépliés (sans jamais ouvrir un espace replié), en bouclant aux extrémités. Touches locales fixes.',
       sectionQuestion: 'Options de question',
       questionPick: 'Choisir la réponse N',
       questionHint: 'S\'adapte au nombre N d\'options : les chiffres s\'écrivent normalement quand un champ a le focus ; sinon 1-N choisit l\'option (choix unique envoyé automatiquement) et N+1 ouvre le champ libre.',
@@ -340,7 +340,7 @@ window.__ModuleLoader__.load({
       title: 'Tastaturnavigation',
       subtitle: 'Pfeiltasten bewegen durch den Plugin-Bereich und die Sitzungen aller Arbeitsbereiche; Ctrl+J kehrt zur Eingabe zurück, ↑/↓ rufen gesendete Nachrichten aus einem leeren Feld auf und Ctrl+M öffnet die Modellauswahl. Änderbare Kürzel stehen unter Einstellungen → Allgemein → Tastenkürzel.',
       sectionPanels: 'Plugin-Bereich',
-      sectionSessions: 'Sitzungsbereich · aktueller Arbeitsbereich',
+      sectionSessions: 'Sitzungsbereich · aufgeklappte Arbeitsbereiche',
       sectionInput: 'Eingabefeld',
       sectionMessages: 'Nachrichtenverlauf',
       sectionModel: 'Modell',
@@ -373,7 +373,7 @@ window.__ModuleLoader__.load({
       findClose: 'Suchleiste schließen',
       sessionMessagePrevious: 'Vorherige Unterhaltung mit grünem Punkt (ungelesen)',
       sessionMessageNext: 'Nächste Unterhaltung mit grünem Punkt (ungelesen)',
-      messageSessionHint: 'Umschalt+↑/↓ wechselt durch alle Unterhaltungen mit grünem Ungelesen-Punkt in der Seitenleiste (über alle Arbeitsbereiche hinweg) und beginnt an den Enden von vorn. Feste lokale Tasten.',
+      messageSessionHint: 'Umschalt+↑/↓ wechselt durch Unterhaltungen mit grünem Ungelesen-Punkt in aufgeklappten Arbeitsbereichen (nie in eingeklappte) und beginnt an den Enden von vorn. Feste lokale Tasten.',
       sectionQuestion: 'Fragenoptionen',
       questionPick: 'Antwort N wählen',
       questionHint: 'Passt sich an die Optionsanzahl N an: Bei Fokus in einem Eingabefeld werden Ziffern normal eingegeben, sonst wählen 1-N die Option (Einzelauswahl wird gesendet) und N+1 fokussiert das Freitextfeld.',
@@ -387,7 +387,7 @@ window.__ModuleLoader__.load({
       title: 'Навигация с клавиатуры',
       subtitle: 'Сочетания со стрелками перемещают по области плагинов и сессиям всех рабочих пространств; Ctrl+J возвращает курсор в поле ввода, ↑/↓ вызывают отправленные сообщения из пустого поля, а Ctrl+M открывает выбор модели. Изменяемые сочетания находятся в «Настройки → Общие → Сочетания клавиш».',
       sectionPanels: 'Область плагинов',
-      sectionSessions: 'Область сессий · все пространства',
+      sectionSessions: 'Область сессий · раскрытые пространства',
       sectionInput: 'Поле ввода',
       sectionMessages: 'История сообщений',
       sectionModel: 'Модель',
@@ -420,7 +420,7 @@ window.__ModuleLoader__.load({
       findClose: 'Закрыть поиск',
       sessionMessagePrevious: 'Предыдущий диалог с зелёной точкой (непрочитанный)',
       sessionMessageNext: 'Следующий диалог с зелёной точкой (непрочитанный)',
-      messageSessionHint: 'Shift+↑/↓ переходит по всем диалогам с зелёной точкой непрочитанного в боковой панели (между всеми пространствами), зацикливаясь на концах. Фиксированные локальные клавиши.',
+      messageSessionHint: 'Shift+↑/↓ переходит по диалогам с зелёной точкой непрочитанного только в раскрытых пространствах (не заходит в свёрнутые), зацикливаясь на концах. Фиксированные локальные клавиши.',
       sectionQuestion: 'Варианты ответа',
       questionPick: 'Выбрать ответ N',
       questionHint: 'Подстраивается под число вариантов N: при фокусе в поле ввода цифры вводятся обычно, иначе 1-N выбирают вариант (одиночный отправляется сразу), а N+1 фокусирует поле свободного ответа.',
@@ -434,7 +434,7 @@ window.__ModuleLoader__.load({
       title: 'Navegação por teclado',
       subtitle: 'As setas percorrem a área de plugins e as sessões de todos os espaços; Ctrl+J volta à entrada, ↑/↓ recuperam mensagens enviadas de uma caixa vazia e Ctrl+M abre a seleção de modelo. Os atalhos editáveis ficam em Configurações → Geral → Atalhos de teclado.',
       sectionPanels: 'Área de plugins',
-      sectionSessions: 'Área de sessões · todos os espaços',
+      sectionSessions: 'Área de sessões · espaços expandidos',
       sectionInput: 'Caixa de entrada',
       sectionMessages: 'Histórico de mensagens',
       sectionModel: 'Modelo',
@@ -467,7 +467,7 @@ window.__ModuleLoader__.load({
       findClose: 'Fechar pesquisa',
       sessionMessagePrevious: 'Conversa anterior com ponto verde (não lida)',
       sessionMessageNext: 'Próxima conversa com ponto verde (não lida)',
-      messageSessionHint: 'Shift+↑/↓ navega por todas as conversas com ponto verde de não lida na barra lateral (entre todos os espaços), voltando ao início nas extremidades. Teclas locais fixas.',
+      messageSessionHint: 'Shift+↑/↓ navega por conversas com ponto verde de não lida apenas em espaços expandidos (nunca entra em recolhidos), voltando ao início nas extremidades. Teclas locais fixas.',
       sectionQuestion: 'Opções da pergunta',
       questionPick: 'Escolher resposta N',
       questionHint: 'Adapta-se ao número N de opções: com foco em um campo, os dígitos são digitados normalmente; caso contrário, 1-N escolhe a opção (única envia automaticamente) e N+1 foca o campo livre.',
@@ -655,13 +655,32 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * All visible Sessions across every Workspace, in the sidebar's group
-     * order (each Workspace's pinned-first, newest-first rows, then any
-     * ungrouped rows). Only the presented blank New Session slot is included,
-     * matching the sidebar; archived rows and subagent children stay hidden.
+     * Keys of the workspace groups currently expanded in the sidebar, read
+     * from [data-row-key="workspace:<id>"][aria-expanded="true"]. Returns
+     * undefined when no group rows are rendered (so nothing is filtered).
+     * @returns expanded workspace keys, or undefined.
+     */
+    function expandedWorkspaceKeys() {
+      if (typeof document === 'undefined') return undefined
+      const rows = [...document.querySelectorAll('[data-row-key^="workspace:"]')]
+      if (rows.length === 0) return undefined
+      const expanded = new Set()
+      for (const row of rows) {
+        if (row.getAttribute('aria-expanded') !== 'true') continue
+        const key = row.getAttribute('data-row-key')
+        if (key !== null) expanded.add(key.slice('workspace:'.length))
+      }
+      return expanded
+    }
+
+    /**
+     * All visible Sessions across every expanded Workspace, in the sidebar's
+     * group order (each Workspace's pinned-first, newest-first rows, then any
+     * ungrouped rows). Collapsed Workspaces are skipped, matching what the
+     * user sees; archived rows and subagent children stay hidden.
      * @param ctx - the browser context the plugin runs on.
      * @param anchorId - the presented Session, or undefined when none is shown.
-     * @returns ordered Session ids across all workspaces.
+     * @returns ordered Session ids across expanded workspaces.
      */
     function sidebarSequence(ctx, anchorId) {
       const sessions = ctx.get('sessions')
@@ -699,8 +718,10 @@ window.__ModuleLoader__.load({
         const rest = newestFirst.filter(id => byId[id].blank !== true && !pinned.has(id))
         return [...blanks, ...leading, ...rest]
       }
+      const expanded = expandedWorkspaceKeys()
       const result = []
       for (const workspace of items) {
+        if (expanded !== undefined && !expanded.has(workspace.workspaceId)) continue
         result.push(...orderMembers(workspace.sessionIds === undefined ? [] : workspace.sessionIds))
       }
       const ungrouped = listed.filter(id => !ownerOf.has(id))

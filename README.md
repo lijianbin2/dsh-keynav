@@ -18,15 +18,15 @@ local directory. Requires DSH `>=0.2.2-rc.5 <0.3.0-0`.
 | Keys (Windows / macOS Desktop) | Keys (Web) | What it does |
 | --- | --- | --- |
 | `Ctrl + ↑` / `Ctrl + ↓` | unbound by default | Moves the selection inside the **plugin area**: the sidebar's panel rows in their row order, with the Conversation as the first stop. Wraps at both ends. |
-| `Alt + ↑` / `Alt + ↓` | unbound by default | Moves through **all sessions in the sidebar, across workspaces** in sidebar order. One Session per press, wrapping at both ends. |
-| `Shift + ↑` / `Shift + ↓` | same fixed local keys | Steps through the **conversations with a green unread dot** anywhere in the sidebar, wrapping at both ends, from either the panel or the conversation area. Fixed keys (not rebindable). |
+| `Alt + ↑` / `Alt + ↓` | unbound by default | Moves through **all sessions in the sidebar's expanded workspaces**, in sidebar order. One Session per press, wrapping at both ends; collapsed workspaces are skipped. |
+| `Shift + ↑` / `Shift + ↓` | same fixed local keys | Steps through the **conversations with a green unread dot** in expanded workspaces, wrapping at both ends, from either the panel or the conversation area. Never jumps into collapsed workspaces; fixed keys (not rebindable). |
 | `1` – `9` | same fixed local keys | Adapts to each question's option count N: digits type normally while an input has focus; otherwise `1`–`N` pick the matching option (single-select submits automatically, multi-select toggles until Submit) and `N+1` focuses the custom answer field. |
 | `Ctrl + J` | `Ctrl + Alt + J` | Returns to the Conversation and puts the caret in the current Session's input box. With no Session presented, restores the first row of the anchored workspace and focuses it. |
 | `↑` / `↓` in an empty composer | same fixed local input | Recalls the most recent sent message; repeated `↑` goes older, `↓` goes newer and clears the draft after the newest item. Edited text is never clobbered. |
 | `Ctrl + M` | `Ctrl + Alt + M` | Opens DSH's official model selector (`/model`) without changing the current draft; the pick is then written to every other unarchived Session across all workspaces. |
 | `Ctrl + F` | `Ctrl + Alt + F` | Opens a find bar under the composer in the current conversation; type a phrase and press Enter to jump between matches. |
-| `Alt + Home` | `Alt + Home` | Jumps to the **first** Session in the sidebar (across all workspaces). |
-| `Alt + End` | `Alt + End` | Jumps to the **last** Session in that list. |
+| `Alt + Home` | `Alt + Home` | Jumps to the **first** Session in expanded workspaces. |
+| `Alt + End` | `Alt + End` | Jumps to the **last** Session in expanded workspaces. |
 | `Ctrl + Alt + D` (Windows, system-wide) | same | Shows or hides the DSH desktop window, even while another application has focus. Registered by the Host half, not by the shortcut catalog. |
 
 On macOS `Ctrl` is `Cmd` (`primary`). The nine editable commands appear in
